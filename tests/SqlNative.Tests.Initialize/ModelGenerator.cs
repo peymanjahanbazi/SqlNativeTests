@@ -8,12 +8,15 @@ namespace SqlNative.Tests.Initialize;
 /// Runs the <c>sqlnative-gen</c> tool to produce the strongly typed models for an engine.
 /// </summary>
 /// <remarks>
-/// The tool is the <c>SqlNative.ModelGenerator</c> project of this repository. It is invoked
-/// through <c>dotnet run --project</c> so the generator always matches the source in this
-/// repository, without requiring the dotnet tool to be installed globally.
+/// The tool is the <c>SqlNative.ModelGenerator</c> dotnet tool. It is invoked as the
+/// <c>sqlnative-gen</c> command, so it has to be installed on the machine:
+/// <c>dotnet tool install --global SqlNative.ModelGenerator</c>.
 /// </remarks>
 public sealed class ModelGenerator
 {
+    /// <summary>The command of the <c>SqlNative.ModelGenerator</c> dotnet tool.</summary>
+    private const string ToolCommand = "sqlnative-gen";
+
     private readonly Action<string> _log;
     private readonly string _repositoryRoot;
 
@@ -32,14 +35,8 @@ public sealed class ModelGenerator
         var outputFolder = Path.Combine(_repositoryRoot, engine.GetModelOutputFolder());
         Directory.CreateDirectory(outputFolder);
 
-        var generatorProject = Path.Combine(_repositoryRoot, "src", "SqlNative.ModelGenerator", "SqlNative.ModelGenerator.csproj");
         var arguments = new List<string>
         {
-            "run",
-            "--project", generatorProject,
-            "-f", "net10.0",
-            "--no-launch-profile",
-            "--",
             "--cs", TestEnvironment.GetConnectionString(engine),
             "--engine", engine.ToGeneratorName(),
             "--folder", outputFolder,
@@ -70,7 +67,7 @@ public sealed class ModelGenerator
     {
         var startInfo = new ProcessStartInfo
         {
-            FileName = "dotnet",
+            FileName = ToolCommand,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
@@ -84,7 +81,9 @@ public sealed class ModelGenerator
         }
 
         using var process = Process.Start(startInfo)
-            ?? throw new InvalidOperationException("Could not start 'dotnet'. Is the .NET SDK installed?");
+            ?? throw new InvalidOperationException(
+                $"Could not start '{ToolCommand}'. Is it installed and on the PATH? " +
+                $"Install it with 'dotnet tool install --global SqlNative.ModelGenerator'.");
 
         // The generator writes to both streams; reading them one after the other can deadlock
         // when the child fills the pipe buffer, so both are drained at the same time.

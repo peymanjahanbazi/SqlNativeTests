@@ -36,6 +36,13 @@ never a stale copy in the output folder.
 
 ## Preparing the databases
 
+The initializer generates the models with the `sqlnative-gen` tool, which has to be
+installed once:
+
+```bash
+dotnet tool install --global SqlNative.ModelGenerator
+```
+
 ```bash
 dotnet run --project tests/SqlNative.Tests.Initialize
 ```
