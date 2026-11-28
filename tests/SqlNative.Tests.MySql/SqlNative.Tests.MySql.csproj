@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SqlNative.Tests.MySql</RootNamespace>
+    <AssemblyName>SqlNative.Tests.MySql</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="MySqlConnector" />
+    <PackageReference Include="SqlNative" />
+  </ItemGroup>
+
+  <!-- The shared folder holds the fixed names (containers, ports, databases, passwords)
+       and the SQL scripts. It is linked as plain source so every project in the test
+       solution compiles the very same constants. The SharedTest folder holds the
+       xunit fixtures, which only the test projects compile. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\**\*.cs" LinkBase="Shared" />
+    <Compile Include="..\SharedTest\**\*.cs" LinkBase="SharedTest" />
+    <EmbeddedResource Include="..\Shared\Sql\*.sql" LinkBase="Sql" />
+  </ItemGroup>
+
+</Project>

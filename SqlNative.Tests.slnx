@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/SqlNative.Tests.Initialize/SqlNative.Tests.Initialize.csproj" />
+    <Project Path="tests/SqlNative.Tests.MsSql/SqlNative.Tests.MsSql.csproj" />
+    <Project Path="tests/SqlNative.Tests.MySql/SqlNative.Tests.MySql.csproj" />
+    <Project Path="tests/SqlNative.Tests.Oracle/SqlNative.Tests.Oracle.csproj" />
+    <Project Path="tests/SqlNative.Tests.PostgreSql/SqlNative.Tests.PostgreSql.csproj" />
+  </Folder>
+</Solution>

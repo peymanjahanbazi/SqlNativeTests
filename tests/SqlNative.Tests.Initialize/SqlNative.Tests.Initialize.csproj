@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SqlNative.Tests.Initialize</RootNamespace>
+    <AssemblyName>SqlNative.Tests.Initialize</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <!-- The console app runs against a live database and generates code; the generated
+         files are not part of the build, so the XML doc warnings are noise here. -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SqlNative" />
+    <PackageReference Include="MySqlConnector" />
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Oracle.ManagedDataAccess.Core" />
+  </ItemGroup>
+
+  <!-- The shared folder holds the fixed names (containers, ports, databases, passwords)
+       and the SQL scripts. It is linked as plain source so every project in the test
+       solution compiles the very same constants. The scripts are embedded as resources so
+       the loader always reads the current file, never a stale copy in the output folder. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\**\*.cs" LinkBase="Shared" />
+    <EmbeddedResource Include="..\Shared\Sql\*.sql" LinkBase="Sql" />
+  </ItemGroup>
+
+</Project>
