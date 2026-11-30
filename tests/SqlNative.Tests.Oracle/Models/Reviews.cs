@@ -22,25 +22,25 @@ public partial class Reviews : OracleTableStructure
     public TableColumn HelpfulFlags { get; private set; }
     public Reviews()
     {
-        MemberId = new OracleColumn("MEMBER_ID", false, "NUMBER(10)", typeof(long), 0, this);
-        BookId = new OracleColumn("BOOK_ID", false, "NUMBER(10)", typeof(long), 0, this);
-        Rating = new OracleColumn("RATING", false, "NUMBER(10)", typeof(long), 0, this);
-        Comment = new OracleColumn("COMMENT", true, "NCLOB", typeof(string), 0, this);
+        MemberId = new OracleColumn("MEMBER_ID", false, "NUMBER", typeof(decimal), 0, this);
+        BookId = new OracleColumn("BOOK_ID", false, "NUMBER", typeof(decimal), 0, this);
+        Rating = new OracleColumn("RATING", false, "NUMBER", typeof(decimal), 0, this);
+        Comment = new OracleColumn("COMMENT", true, "NCLOB", typeof(OracleClob), 0, this);
         CreatedAt = new OracleColumn("CREATED_AT", false, "TIMESTAMP(6)", typeof(DateTime), 0, this);
         UpdatedAt = new OracleColumn("Updated At", true, "TIMESTAMP(6) WITH TIME ZONE", typeof(string), 0, this);
-        HelpfulFlags = new OracleColumn("Helpful Flags", true, "NUMBER(3)", typeof(short), 0, this);
+        HelpfulFlags = new OracleColumn("Helpful Flags", true, "NUMBER", typeof(decimal), 0, this);
     }
 }
 
 public partial class ReviewsRow : TableRow
 {
-    public long MemberId { get; set; }
-    public long BookId { get; set; }
-    public long? Rating { get; set; }
-    public string? Comment { get; set; }
+    public decimal MemberId { get; set; }
+    public decimal BookId { get; set; }
+    public decimal? Rating { get; set; }
+    public OracleClob Comment { get; set; }
     public DateTime? CreatedAt { get; set; }
     public string? UpdatedAt { get; set; } = null!;
-    public short? HelpfulFlags { get; set; }
+    public decimal? HelpfulFlags { get; set; }
 
     public override int[] GetOrders(DbDataReader reader) => new[]
     {
@@ -55,13 +55,13 @@ public partial class ReviewsRow : TableRow
 
     public override void SetFields(DbDataReader reader, int[] orders)
     {
-        if (orders[0] != -1 && !reader.IsDBNull(orders[0])) MemberId = Convert.ToInt64(reader.GetValue(orders[0]));
-        if (orders[1] != -1 && !reader.IsDBNull(orders[1])) BookId = Convert.ToInt64(reader.GetValue(orders[1]));
-        if (orders[2] != -1 && !reader.IsDBNull(orders[2])) Rating = Convert.ToInt64(reader.GetValue(orders[2]));
-        if (orders[3] != -1 && !reader.IsDBNull(orders[3])) Comment = reader.GetString(orders[3]);
+        if (orders[0] != -1 && !reader.IsDBNull(orders[0])) MemberId = Convert.ToDecimal(reader.GetValue(orders[0]));
+        if (orders[1] != -1 && !reader.IsDBNull(orders[1])) BookId = Convert.ToDecimal(reader.GetValue(orders[1]));
+        if (orders[2] != -1 && !reader.IsDBNull(orders[2])) Rating = Convert.ToDecimal(reader.GetValue(orders[2]));
+        if (orders[3] != -1 && !reader.IsDBNull(orders[3])) Comment = (OracleClob)reader.GetValue(orders[3]);
         if (orders[4] != -1 && !reader.IsDBNull(orders[4])) CreatedAt = Convert.ToDateTime(reader.GetValue(orders[4]));
         if (orders[5] != -1 && !reader.IsDBNull(orders[5])) UpdatedAt = reader.GetString(orders[5]);
-        if (orders[6] != -1 && !reader.IsDBNull(orders[6])) HelpfulFlags = Convert.ToInt16(reader.GetValue(orders[6]));
+        if (orders[6] != -1 && !reader.IsDBNull(orders[6])) HelpfulFlags = Convert.ToDecimal(reader.GetValue(orders[6]));
     }
 }
 
@@ -128,28 +128,46 @@ public partial class ReviewsRepository : TableRepositoryOracle<ReviewsRow, Revie
 
             if (!skipPrimaryKey)
             {
-                var p0 = ":p" + index++;
-                parameters[p0] = item.MemberId;
-                placeholders.Add(p0);
-                var p1 = ":p" + index++;
-                parameters[p1] = item.BookId;
-                placeholders.Add(p1);
+                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
+                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
             }
-            var p2 = ":p" + index++;
-            parameters[p2] = item.Rating;
-            placeholders.Add(p2);
+            if (item.Rating == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.Rating));
+            }
             var p3 = ":p" + index++;
             parameters[p3] = item.Comment;
             placeholders.Add(p3);
-            var p4 = ":p" + index++;
-            parameters[p4] = item.CreatedAt;
-            placeholders.Add(p4);
-            var p5 = ":p" + index++;
-            parameters[p5] = item.UpdatedAt;
-            placeholders.Add(p5);
-            var p6 = ":p" + index++;
-            parameters[p6] = item.HelpfulFlags;
-            placeholders.Add(p6);
+            if (item.CreatedAt == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+            }
+            if (item.UpdatedAt == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p5 = ":p" + index++;
+                parameters[p5] = item.UpdatedAt;
+                placeholders.Add(p5);
+            }
+            if (item.HelpfulFlags == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.HelpfulFlags));
+            }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
         }
@@ -171,12 +189,8 @@ public partial class ReviewsRepository : TableRepositoryOracle<ReviewsRow, Revie
             {
                 var conditions = new List<string>();
                 var conditionIndex = 0;
-                var pMemberId = ":p" + (reloadIndex + conditionIndex++);
-                parameters[pMemberId] = item.MemberId;
-                conditions.Add("MEMBER_ID" + " = " + pMemberId);
-                var pBookId = ":p" + (reloadIndex + conditionIndex++);
-                parameters[pBookId] = item.BookId;
-                conditions.Add("BOOK_ID" + " = " + pBookId);
+                conditions.Add("MEMBER_ID" + " = " + SqlLiteral.ToLiteral(item.MemberId));
+                conditions.Add("BOOK_ID" + " = " + SqlLiteral.ToLiteral(item.BookId));
                 reloadIndex += conditionIndex;
                     reloadParts.Add("(" + string.Join(" AND ", conditions) + ")");
             }
@@ -188,7 +202,7 @@ public partial class ReviewsRepository : TableRepositoryOracle<ReviewsRow, Revie
                 .AddParameters(reloadParameters)
             ).ExecuteAsync<ReviewsRow>(ct).ConfigureAwait(false);
 
-            var byKey = new Dictionary<(long, long), ReviewsRow>(rows.Count);
+            var byKey = new Dictionary<(decimal, decimal), ReviewsRow>(rows.Count);
             foreach (var src in loaded)
             {
                 byKey[(src.MemberId, src.BookId)] = src;
@@ -221,52 +235,80 @@ public partial class ReviewsRepository : TableRepositoryOracle<ReviewsRow, Revie
 
         var reload = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var selects = new List<string>();
         var index = 1;
 
         for (var i = 0; i < rows.Count; i++)
         {
             var item = rows[i];
-            var p0 = ":p" + index++;
-            var p1 = ":p" + index++;
-            var p2 = ":p" + index++;
+            var parts = new List<string>();
+
+            parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+            parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            if (item.Rating == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.Rating));
+            }
             var p3 = ":p" + index++;
-            var p4 = ":p" + index++;
-            var p5 = ":p" + index++;
-            var p6 = ":p" + index++;
-
-            parameters[p0] = item.MemberId;
-            parameterTypes[p0] = typeof(long);
-            parameters[p1] = item.BookId;
-            parameterTypes[p1] = typeof(long);
-            parameters[p2] = item.Rating;
-            parameterTypes[p2] = typeof(long);
             parameters[p3] = item.Comment;
-            parameterTypes[p3] = typeof(string);
-            parameters[p4] = item.CreatedAt;
-            parameterTypes[p4] = typeof(DateTime);
-            parameters[p5] = item.UpdatedAt;
-            parameterTypes[p5] = typeof(string);
-            parameters[p6] = item.HelpfulFlags;
-            parameterTypes[p6] = typeof(short);
+            parts.Add(p3);
+            if (item.CreatedAt == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+            }
+            if (item.UpdatedAt == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p5 = ":p" + index++;
+                parameters[p5] = item.UpdatedAt;
+                parts.Add(p5);
+            }
+            if (item.HelpfulFlags == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.HelpfulFlags));
+            }
 
-            selects.Add(i == 0
-                ? $"SELECT CAST({p0} AS NUMBER(10)) AS MEMBER_ID, CAST({p1} AS NUMBER(10)) AS BOOK_ID, CAST({p2} AS NUMBER(10)) AS RATING, CAST({p3} AS VARCHAR2(4000)) AS \"COMMENT\", CAST({p4} AS TIMESTAMP(6)) AS CREATED_AT, CAST({p5} AS TIMESTAMP(6) WITH TIME ZONE) AS \"Updated At\", CAST({p6} AS NUMBER(3)) AS \"Helpful Flags\""
-                : $"SELECT CAST({p0} AS NUMBER(10)), CAST({p1} AS NUMBER(10)), CAST({p2} AS NUMBER(10)), CAST({p3} AS VARCHAR2(4000)), CAST({p4} AS TIMESTAMP(6)), CAST({p5} AS TIMESTAMP(6) WITH TIME ZONE), CAST({p6} AS NUMBER(3))");
+            // The first select declares the column names, the rest list the values only.
+            if (i == 0)
+            {
+                var named = new List<string>();
+                named.Add(parts[0] + " AS " + "MEMBER_ID");
+                named.Add(parts[1] + " AS " + "BOOK_ID");
+                named.Add(parts[2] + " AS " + "RATING");
+                named.Add(parts[3] + " AS " + "\"COMMENT\"");
+                named.Add(parts[4] + " AS " + "CREATED_AT");
+                named.Add(parts[5] + " AS " + "\"Updated At\"");
+                named.Add(parts[6] + " AS " + "\"Helpful Flags\"");
+                selects.Add("SELECT " + string.Join(", ", named));
+            }
+            else
+            {
+                selects.Add("SELECT " + string.Join(", ", parts));
+            }
         }
 
         var source = string.Join(" UNION ALL ", selects);
 
-        // Oracle has no UPDATE ... JOIN, so the batch update is written as a
-        // MERGE INTO ... USING (...) t2 ON ... WHEN MATCHED THEN UPDATE SET ...
         var query = Context.BuildQuery<Reviews>((q, e) => q
-            .Config(() => e.Alias = "t1")
-            .Append($"MERGE INTO {e}")
-            .Append($"USING ({source}) t2 ON (t1.MEMBER_ID = t2.MEMBER_ID AND t1.BOOK_ID = t2.BOOK_ID)")
-            .Append($"WHEN MATCHED THEN UPDATE SET RATING = t2.RATING, \"COMMENT\" = t2.\"COMMENT\", CREATED_AT = t2.CREATED_AT, \"Updated At\" = t2.\"Updated At\", \"Helpful Flags\" = t2.\"Helpful Flags\"")
+            .Append($"UPDATE {e}")
+            .Append($"JOIN ({source}) t2 ON {e.MemberId} = t2.MEMBER_ID AND {e.BookId} = t2.BOOK_ID")
+            .Append($"SET {e.Rating} = t2.RATING, {e.Comment} = t2.\"COMMENT\", {e.CreatedAt} = t2.CREATED_AT, {e.UpdatedAt} = t2.\"Updated At\", {e.HelpfulFlags} = t2.\"Helpful Flags\"")
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             );
 
         if (reload)

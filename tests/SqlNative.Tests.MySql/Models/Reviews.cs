@@ -118,7 +118,6 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
         var loadRecord = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
 
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
@@ -128,35 +127,51 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
 
             if (!skipPrimaryKey)
             {
-                var p0 = "@p" + index++;
-                parameters[p0] = item.MemberId;
-                parameterTypes[p0] = typeof(int);
-                placeholders.Add(p0);
-                var p1 = "@p" + index++;
-                parameters[p1] = item.BookId;
-                parameterTypes[p1] = typeof(int);
-                placeholders.Add(p1);
+                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
+                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
             }
-            var p2 = "@p" + index++;
-            parameters[p2] = item.Rating;
-            parameterTypes[p2] = typeof(int);
-            placeholders.Add(p2);
-            var p3 = "@p" + index++;
-            parameters[p3] = item.Comment;
-            parameterTypes[p3] = typeof(string);
-            placeholders.Add(p3);
-            var p4 = "@p" + index++;
-            parameters[p4] = item.CreatedAt;
-            parameterTypes[p4] = typeof(DateTime);
-            placeholders.Add(p4);
-            var p5 = "@p" + index++;
-            parameters[p5] = item.UpdatedAt;
-            parameterTypes[p5] = typeof(DateTime);
-            placeholders.Add(p5);
-            var p6 = "@p" + index++;
-            parameters[p6] = item.HelpfulFlags;
-            parameterTypes[p6] = typeof(ulong);
-            placeholders.Add(p6);
+            if (item.Rating == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.Rating));
+            }
+            if (item.Comment == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p3 = "@p" + index++;
+                parameters[p3] = item.Comment;
+                placeholders.Add(p3);
+            }
+            if (item.CreatedAt == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+            }
+            if (item.UpdatedAt == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.UpdatedAt));
+            }
+            if (item.HelpfulFlags == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.HelpfulFlags));
+            }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
         }
@@ -167,7 +182,6 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
             .Append($"({(skipPrimaryKey ? $"{e.Rating}, {e.Comment}, {e.CreatedAt}, {e.UpdatedAt}, {e.HelpfulFlags}" : $"{e.MemberId}, {e.BookId}, {e.Rating}, {e.Comment}, {e.CreatedAt}, {e.UpdatedAt}, {e.HelpfulFlags}")})")
             .Append("VALUES " + string.Join(", ", tuples))
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
         if (loadRecord)
@@ -179,12 +193,8 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
             {
                 var conditions = new List<string>();
                 var conditionIndex = 0;
-                var pMemberId = "@p" + (reloadIndex + conditionIndex++);
-                parameters[pMemberId] = item.MemberId;
-                conditions.Add("member_id" + " = " + pMemberId);
-                var pBookId = "@p" + (reloadIndex + conditionIndex++);
-                parameters[pBookId] = item.BookId;
-                conditions.Add("book_id" + " = " + pBookId);
+                conditions.Add("member_id" + " = " + SqlLiteral.ToLiteral(item.MemberId));
+                conditions.Add("book_id" + " = " + SqlLiteral.ToLiteral(item.BookId));
                 reloadIndex += conditionIndex;
                 reloadParts.Add("(" + string.Join(" AND ", conditions) + ")");
             }
@@ -229,40 +239,76 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
 
         var reload = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
         for (var i = 0; i < rows.Count; i++)
         {
             var item = rows[i];
-            var p0 = "@p" + index++;
-            var p1 = "@p" + index++;
-            var p2 = "@p" + index++;
-            var p3 = "@p" + index++;
-            var p4 = "@p" + index++;
-            var p5 = "@p" + index++;
-            var p6 = "@p" + index++;
+            var parts = new List<string>();
 
-            parameters[p0] = item.MemberId;
-            parameterTypes[p0] = typeof(int);
-            parameters[p1] = item.BookId;
-            parameterTypes[p1] = typeof(int);
-            parameters[p2] = item.Rating;
-            parameterTypes[p2] = typeof(int);
-            parameters[p3] = item.Comment;
-            parameterTypes[p3] = typeof(string);
-            parameters[p4] = item.CreatedAt;
-            parameterTypes[p4] = typeof(DateTime);
-            parameters[p5] = item.UpdatedAt;
-            parameterTypes[p5] = typeof(DateTime);
-            parameters[p6] = item.HelpfulFlags;
-            parameterTypes[p6] = typeof(ulong);
-
-            if (i == 0)
-                tuples.Add($"SELECT {p0} AS member_id, {p1} AS book_id, {p2} AS rating, {p3} AS comment, {p4} AS created_at, {p5} AS `Updated At`, {p6} AS `Helpful Flags`");
+            parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+            parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            if (item.Rating == null)
+            {
+                parts.Add("NULL");
+            }
             else
-                tuples.Add($"SELECT {p0}, {p1}, {p2}, {p3}, {p4}, {p5}, {p6}");
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.Rating));
+            }
+            if (item.Comment == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p3 = "@p" + index++;
+                parameters[p3] = item.Comment;
+                parts.Add(p3);
+            }
+            if (item.CreatedAt == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+            }
+            if (item.UpdatedAt == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.UpdatedAt));
+            }
+            if (item.HelpfulFlags == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.HelpfulFlags));
+            }
+
+            // The first select declares the column names, the rest list the values only.
+            if (i == 0)
+            {
+                var named = new List<string>();
+                named.Add(parts[0] + " AS " + "member_id");
+                named.Add(parts[1] + " AS " + "book_id");
+                named.Add(parts[2] + " AS " + "rating");
+                named.Add(parts[3] + " AS " + "comment");
+                named.Add(parts[4] + " AS " + "created_at");
+                named.Add(parts[5] + " AS " + "`Updated At`");
+                named.Add(parts[6] + " AS " + "`Helpful Flags`");
+                tuples.Add("SELECT " + string.Join(", ", named));
+            }
+            else
+            {
+                tuples.Add("SELECT " + string.Join(", ", parts));
+            }
         }
 
         var valuesClause = string.Join(" UNION ALL ", tuples);
@@ -284,12 +330,8 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
             {
                 var conditions = new List<string>();
                 var conditionIndex = 0;
-                var pMemberId = "@p" + (reloadIndex + conditionIndex++);
-                parameters[pMemberId] = item.MemberId;
-                conditions.Add("member_id" + " = " + pMemberId);
-                var pBookId = "@p" + (reloadIndex + conditionIndex++);
-                parameters[pBookId] = item.BookId;
-                conditions.Add("book_id" + " = " + pBookId);
+                conditions.Add("member_id" + " = " + SqlLiteral.ToLiteral(item.MemberId));
+                conditions.Add("book_id" + " = " + SqlLiteral.ToLiteral(item.BookId));
                 reloadIndex += conditionIndex;
                 reloadParts.Add("(" + string.Join(" AND ", conditions) + ")");
             }

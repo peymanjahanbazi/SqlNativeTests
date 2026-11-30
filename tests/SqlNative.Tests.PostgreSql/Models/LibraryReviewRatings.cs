@@ -107,7 +107,6 @@ public partial class LibraryReviewRatingsRepository : TableRepositoryPostgres<Li
         var loadRecord = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
 
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
@@ -117,23 +116,18 @@ public partial class LibraryReviewRatingsRepository : TableRepositoryPostgres<Li
 
             if (!skipPrimaryKey)
             {
-                var p0 = "@p" + index++;
-                parameters[p0] = item.ReviewMemberId;
-                parameterTypes[p0] = typeof(int);
-                placeholders.Add(CastPlaceholder(p0, "int4"));
-                var p1 = "@p" + index++;
-                parameters[p1] = item.ReviewBookId;
-                parameterTypes[p1] = typeof(int);
-                placeholders.Add(CastPlaceholder(p1, "int4"));
-                var p2 = "@p" + index++;
-                parameters[p2] = item.RaterId;
-                parameterTypes[p2] = typeof(int);
-                placeholders.Add(CastPlaceholder(p2, "int4"));
+                placeholders.Add(SqlLiteral.ToLiteral(item.ReviewMemberId));
+                placeholders.Add(SqlLiteral.ToLiteral(item.ReviewBookId));
+                placeholders.Add(SqlLiteral.ToLiteral(item.RaterId));
             }
-            var p3 = "@p" + index++;
-            parameters[p3] = item.Rating;
-            parameterTypes[p3] = typeof(int);
-            placeholders.Add(CastPlaceholder(p3, "int4"));
+            if (item.Rating == null)
+            {
+                placeholders.Add("NULL::integer");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.Rating));
+            }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
         }
@@ -147,7 +141,6 @@ public partial class LibraryReviewRatingsRepository : TableRepositoryPostgres<Li
                 .Append("VALUES " + string.Join(", ", tuples))
                 .Append("RETURNING *")
                 .AddParameters(parameters)
-                .AddParameterTypes(parameterTypes)
                 ).ExecuteAsync<LibraryReviewRatingsRow>(ct).ConfigureAwait(false);
 
             for (var i = 0; i < rows.Count && i < loaded.Count; i++)
@@ -169,7 +162,6 @@ public partial class LibraryReviewRatingsRepository : TableRepositoryPostgres<Li
             .Append($"({(skipPrimaryKey ? $"{e.Rating}" : $"{e.ReviewMemberId}, {e.ReviewBookId}, {e.RaterId}, {e.Rating}")})")
             .Append("VALUES " + string.Join(", ", tuples))
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
     }
 
@@ -182,30 +174,40 @@ public partial class LibraryReviewRatingsRepository : TableRepositoryPostgres<Li
 
         var reload = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var selects = new List<string>();
         var index = 1;
 
         for (var i = 0; i < rows.Count; i++)
         {
             var item = rows[i];
-            var p0 = "@p" + index++;
-            var p1 = "@p" + index++;
-            var p2 = "@p" + index++;
-            var p3 = "@p" + index++;
+            var parts = new List<string>();
 
-            parameters[p0] = item.ReviewMemberId;
-            parameterTypes[p0] = typeof(int);
-            parameters[p1] = item.ReviewBookId;
-            parameterTypes[p1] = typeof(int);
-            parameters[p2] = item.RaterId;
-            parameterTypes[p2] = typeof(int);
-            parameters[p3] = item.Rating;
-            parameterTypes[p3] = typeof(int);
+            parts.Add(SqlLiteral.ToLiteral(item.ReviewMemberId));
+            parts.Add(SqlLiteral.ToLiteral(item.ReviewBookId));
+            parts.Add(SqlLiteral.ToLiteral(item.RaterId));
+            if (item.Rating == null)
+            {
+                parts.Add("NULL::integer");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.Rating));
+            }
 
-            selects.Add(i == 0
-                ? $"SELECT CAST({p0} AS int4) AS review_member_id, CAST({p1} AS int4) AS review_book_id, CAST({p2} AS int4) AS rater_id, CAST({p3} AS int4) AS rating"
-                : $"SELECT CAST({p0} AS int4), CAST({p1} AS int4), CAST({p2} AS int4), CAST({p3} AS int4)");
+            // The first select declares the column names, the rest list the values only.
+            if (i == 0)
+            {
+                var named = new List<string>();
+                named.Add(parts[0] + " AS " + "review_member_id");
+                named.Add(parts[1] + " AS " + "review_book_id");
+                named.Add(parts[2] + " AS " + "rater_id");
+                named.Add(parts[3] + " AS " + "rating");
+                selects.Add("SELECT " + string.Join(", ", named));
+            }
+            else
+            {
+                selects.Add("SELECT " + string.Join(", ", parts));
+            }
         }
 
         var source = string.Join(" UNION ALL ", selects);
@@ -216,7 +218,6 @@ public partial class LibraryReviewRatingsRepository : TableRepositoryPostgres<Li
             .Append($"FROM ({source}) AS t2")
             .Append($"WHERE {e.ReviewMemberId} = t2.review_member_id AND {e.ReviewBookId} = t2.review_book_id AND {e.RaterId} = t2.rater_id")
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             );
 
         if (reload)
@@ -242,39 +243,5 @@ public partial class LibraryReviewRatingsRepository : TableRepositoryPostgres<Li
         return item.ReviewMemberId != default
             && item.ReviewBookId != default
             && item.RaterId != default;
-    }
-
-    /// <summary>Returns the placeholder of a parameter, cast to the type of its column.</summary>
-    private static string CastPlaceholder(string placeholder, string columnType)
-    {
-        var type = (columnType ?? string.Empty).Trim();
-
-        // The catalog reports an array column with its internal name, e.g. "_text".
-        if (type.StartsWith("_", StringComparison.Ordinal) && type.Length > 1)
-        {
-            type = ArrayElementType(type.Substring(1)) + "[]";
-        }
-
-        if (type.Length == 0)
-        {
-            return placeholder;
-        }
-
-        return "CAST(" + placeholder + " AS " + type + ")";
-    }
-
-    /// <summary>Returns the name of the element type of an array column.</summary>
-    private static string ArrayElementType(string elementType)
-    {
-        return elementType switch
-        {
-            "int2" => "smallint",
-            "int4" => "integer",
-            "int8" => "bigint",
-            "float4" => "real",
-            "float8" => "double precision",
-            "bpchar" => "character",
-            var other => other,
-        };
     }
 }

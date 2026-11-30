@@ -94,20 +94,15 @@ public partial class DboLoansRepository : TableRepositoryMsSql<DboLoansRow, DboL
         }
 
         var keys = new List<string>();
-        var parameters = new Dictionary<string, object?>();
-        var index = 1;
         foreach (var item in rows)
         {
-            var p = "@p" + index++;
-            parameters[p] = item.LoanId;
-            keys.Add(p);
+            keys.Add(SqlLiteral.ToLiteral(item.LoanId));
         }
 
         return Context.BuildQuery<DboLoans>((q, e) => q
             .Config(() => e.DisableAlias = true)
             .Append($"DELETE FROM {e}")
             .Append($"WHERE {e.LoanId} IN (" + string.Join(", ", keys) + ")")
-            .AddParameters(parameters)
             ).ExecuteNonQueryAsync(ct);
     }
 
@@ -122,7 +117,6 @@ public partial class DboLoansRepository : TableRepositoryMsSql<DboLoansRow, DboL
         var loadRecord = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
 
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
@@ -132,43 +126,72 @@ public partial class DboLoansRepository : TableRepositoryMsSql<DboLoansRow, DboL
 
             if (!skipPrimaryKey)
             {
-                var p0 = "@p" + index++;
-                parameters[p0] = item.LoanId;
-                parameterTypes[p0] = typeof(int);
-                placeholders.Add(p0);
+                placeholders.Add(SqlLiteral.ToLiteral(item.LoanId));
             }
-            var p1 = "@p" + index++;
-            parameters[p1] = item.BookId;
-            parameterTypes[p1] = typeof(int);
-            placeholders.Add(p1);
-            var p2 = "@p" + index++;
-            parameters[p2] = item.MemberId;
-            parameterTypes[p2] = typeof(int);
-            placeholders.Add(p2);
-            var p3 = "@p" + index++;
-            parameters[p3] = item.LoanDate;
-            parameterTypes[p3] = typeof(DateTime);
-            placeholders.Add(p3);
-            var p4 = "@p" + index++;
-            parameters[p4] = item.DueDate;
-            parameterTypes[p4] = typeof(DateTime);
-            placeholders.Add(p4);
-            var p5 = "@p" + index++;
-            parameters[p5] = item.ReturnDate;
-            parameterTypes[p5] = typeof(DateTime);
-            placeholders.Add(p5);
-            var p6 = "@p" + index++;
-            parameters[p6] = item.FineAmount;
-            parameterTypes[p6] = typeof(decimal);
-            placeholders.Add(p6);
-            var p7 = "@p" + index++;
-            parameters[p7] = item.MaxDuration;
-            parameterTypes[p7] = typeof(TimeSpan);
-            placeholders.Add(p7);
-            var p8 = "@p" + index++;
-            parameters[p8] = item.ReminderTime;
-            parameterTypes[p8] = typeof(TimeSpan);
-            placeholders.Add(p8);
+            if (item.BookId == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
+            }
+            if (item.MemberId == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
+            }
+            if (item.LoanDate == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.LoanDate));
+            }
+            if (item.DueDate == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.DueDate));
+            }
+            if (item.ReturnDate == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+            }
+            if (item.FineAmount == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.FineAmount));
+            }
+            if (item.MaxDuration == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.MaxDuration));
+            }
+            if (item.ReminderTime == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.ReminderTime));
+            }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
         }
@@ -182,7 +205,6 @@ public partial class DboLoansRepository : TableRepositoryMsSql<DboLoansRow, DboL
                 .Append("OUTPUT INSERTED.*")
                 .Append("VALUES " + string.Join(", ", tuples))
                 .AddParameters(parameters)
-                .AddParameterTypes(parameterTypes)
                 ).ExecuteAsync<DboLoansRow>(ct).ConfigureAwait(false);
 
             for (var i = 0; i < rows.Count && i < loaded.Count; i++)
@@ -209,7 +231,6 @@ public partial class DboLoansRepository : TableRepositoryMsSql<DboLoansRow, DboL
             .Append($"({(skipPrimaryKey ? $"{e.BookId}, {e.MemberId}, {e.LoanDate}, {e.DueDate}, {e.ReturnDate}, {e.FineAmount}, {e.MaxDuration}, {e.ReminderTime}" : $"{e.LoanId}, {e.BookId}, {e.MemberId}, {e.LoanDate}, {e.DueDate}, {e.ReturnDate}, {e.FineAmount}, {e.MaxDuration}, {e.ReminderTime}")})")
             .Append("VALUES " + string.Join(", ", tuples))
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
     }
 
@@ -222,45 +243,99 @@ public partial class DboLoansRepository : TableRepositoryMsSql<DboLoansRow, DboL
 
         var reload = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var selects = new List<string>();
         var index = 1;
 
         for (var i = 0; i < rows.Count; i++)
         {
             var item = rows[i];
-            var p0 = "@p" + index++;
-            var p1 = "@p" + index++;
-            var p2 = "@p" + index++;
-            var p3 = "@p" + index++;
-            var p4 = "@p" + index++;
-            var p5 = "@p" + index++;
-            var p6 = "@p" + index++;
-            var p7 = "@p" + index++;
-            var p8 = "@p" + index++;
+            var parts = new List<string>();
 
-            parameters[p0] = item.LoanId;
-            parameterTypes[p0] = typeof(int);
-            parameters[p1] = item.BookId;
-            parameterTypes[p1] = typeof(int);
-            parameters[p2] = item.MemberId;
-            parameterTypes[p2] = typeof(int);
-            parameters[p3] = item.LoanDate;
-            parameterTypes[p3] = typeof(DateTime);
-            parameters[p4] = item.DueDate;
-            parameterTypes[p4] = typeof(DateTime);
-            parameters[p5] = item.ReturnDate;
-            parameterTypes[p5] = typeof(DateTime);
-            parameters[p6] = item.FineAmount;
-            parameterTypes[p6] = typeof(decimal);
-            parameters[p7] = item.MaxDuration;
-            parameterTypes[p7] = typeof(TimeSpan);
-            parameters[p8] = item.ReminderTime;
-            parameterTypes[p8] = typeof(TimeSpan);
+            parts.Add(SqlLiteral.ToLiteral(item.LoanId));
+            if (item.BookId == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            }
+            if (item.MemberId == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+            }
+            if (item.LoanDate == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.LoanDate));
+            }
+            if (item.DueDate == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.DueDate));
+            }
+            if (item.ReturnDate == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+            }
+            if (item.FineAmount == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.FineAmount));
+            }
+            if (item.MaxDuration == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.MaxDuration));
+            }
+            if (item.ReminderTime == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.ReminderTime));
+            }
 
-            selects.Add(i == 0
-                ? $"SELECT CAST({p0} AS int) AS loan_id, CAST({p1} AS int) AS book_id, CAST({p2} AS int) AS member_id, CAST({p3} AS date) AS loan_date, CAST({p4} AS date) AS due_date, CAST({p5} AS date) AS return_date, CAST({p6} AS decimal) AS [Fine Amount], CAST({p7} AS time) AS max_duration, CAST({p8} AS time) AS ReminderTime"
-                : $"SELECT CAST({p0} AS int), CAST({p1} AS int), CAST({p2} AS int), CAST({p3} AS date), CAST({p4} AS date), CAST({p5} AS date), CAST({p6} AS decimal), CAST({p7} AS time), CAST({p8} AS time)");
+            // The first select declares the column names, the rest list the values only.
+            if (i == 0)
+            {
+                var named = new List<string>();
+                named.Add(parts[0] + " AS " + "loan_id");
+                named.Add(parts[1] + " AS " + "book_id");
+                named.Add(parts[2] + " AS " + "member_id");
+                named.Add(parts[3] + " AS " + "loan_date");
+                named.Add(parts[4] + " AS " + "due_date");
+                named.Add(parts[5] + " AS " + "return_date");
+                named.Add(parts[6] + " AS " + "[Fine Amount]");
+                named.Add(parts[7] + " AS " + "max_duration");
+                named.Add(parts[8] + " AS " + "ReminderTime");
+                selects.Add("SELECT " + string.Join(", ", named));
+            }
+            else
+            {
+                selects.Add("SELECT " + string.Join(", ", parts));
+            }
         }
 
         var source = string.Join(" UNION ALL ", selects);
@@ -275,7 +350,6 @@ public partial class DboLoansRepository : TableRepositoryMsSql<DboLoansRow, DboL
             .Append($"FROM {e}")
             .Append($"INNER JOIN ({source}) AS t2 ON {e.LoanId} = t2.loan_id")
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             );
 
         if (reload)

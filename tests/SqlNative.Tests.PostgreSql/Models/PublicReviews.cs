@@ -119,7 +119,6 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
         var loadRecord = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
 
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
@@ -129,35 +128,53 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
 
             if (!skipPrimaryKey)
             {
-                var p0 = "@p" + index++;
-                parameters[p0] = item.MemberId;
-                parameterTypes[p0] = typeof(int);
-                placeholders.Add(CastPlaceholder(p0, "int4"));
-                var p1 = "@p" + index++;
-                parameters[p1] = item.BookId;
-                parameterTypes[p1] = typeof(int);
-                placeholders.Add(CastPlaceholder(p1, "int4"));
+                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
+                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
             }
-            var p2 = "@p" + index++;
-            parameters[p2] = item.Rating;
-            parameterTypes[p2] = typeof(int);
-            placeholders.Add(CastPlaceholder(p2, "int4"));
-            var p3 = "@p" + index++;
-            parameters[p3] = item.Comment;
-            parameterTypes[p3] = typeof(string);
-            placeholders.Add(CastPlaceholder(p3, "text"));
-            var p4 = "@p" + index++;
-            parameters[p4] = item.CreatedAt;
-            parameterTypes[p4] = typeof(DateTime);
-            placeholders.Add(CastPlaceholder(p4, "timestamp"));
-            var p5 = "@p" + index++;
-            parameters[p5] = item.UpdatedAt;
-            parameterTypes[p5] = typeof(DateTime);
-            placeholders.Add(CastPlaceholder(p5, "timestamptz"));
-            var p6 = "@p" + index++;
-            parameters[p6] = item.HelpfulFlags;
-            parameterTypes[p6] = typeof(System.Collections.BitArray);
-            placeholders.Add(CastPlaceholder(p6, "bit"));
+            if (item.Rating == null)
+            {
+                placeholders.Add("NULL::integer");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.Rating));
+            }
+            if (item.Comment == null)
+            {
+                placeholders.Add("NULL::text");
+            }
+            else
+            {
+                var p3 = "@p" + index++;
+                parameters[p3] = item.Comment;
+                placeholders.Add(p3);
+            }
+            if (item.CreatedAt == null)
+            {
+                placeholders.Add("NULL::timestamp");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+            }
+            if (item.UpdatedAt == null)
+            {
+                placeholders.Add("NULL::timestamp with time zone");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.UpdatedAt));
+            }
+            if (item.HelpfulFlags == null)
+            {
+                placeholders.Add("NULL::bit");
+            }
+            else
+            {
+                var p6 = "@p" + index++;
+                parameters[p6] = item.HelpfulFlags;
+                placeholders.Add(p6);
+            }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
         }
@@ -171,7 +188,6 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
                 .Append("VALUES " + string.Join(", ", tuples))
                 .Append("RETURNING *")
                 .AddParameters(parameters)
-                .AddParameterTypes(parameterTypes)
                 ).ExecuteAsync<PublicReviewsRow>(ct).ConfigureAwait(false);
 
             for (var i = 0; i < rows.Count && i < loaded.Count; i++)
@@ -196,7 +212,6 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
             .Append($"({(skipPrimaryKey ? $"{e.Rating}, {e.Comment}, {e.CreatedAt}, {e.UpdatedAt}, {e.HelpfulFlags}" : $"{e.MemberId}, {e.BookId}, {e.Rating}, {e.Comment}, {e.CreatedAt}, {e.UpdatedAt}, {e.HelpfulFlags}")})")
             .Append("VALUES " + string.Join(", ", tuples))
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
     }
 
@@ -209,39 +224,78 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
 
         var reload = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var selects = new List<string>();
         var index = 1;
 
         for (var i = 0; i < rows.Count; i++)
         {
             var item = rows[i];
-            var p0 = "@p" + index++;
-            var p1 = "@p" + index++;
-            var p2 = "@p" + index++;
-            var p3 = "@p" + index++;
-            var p4 = "@p" + index++;
-            var p5 = "@p" + index++;
-            var p6 = "@p" + index++;
+            var parts = new List<string>();
 
-            parameters[p0] = item.MemberId;
-            parameterTypes[p0] = typeof(int);
-            parameters[p1] = item.BookId;
-            parameterTypes[p1] = typeof(int);
-            parameters[p2] = item.Rating;
-            parameterTypes[p2] = typeof(int);
-            parameters[p3] = item.Comment;
-            parameterTypes[p3] = typeof(string);
-            parameters[p4] = item.CreatedAt;
-            parameterTypes[p4] = typeof(DateTime);
-            parameters[p5] = item.UpdatedAt;
-            parameterTypes[p5] = typeof(DateTime);
-            parameters[p6] = item.HelpfulFlags;
-            parameterTypes[p6] = typeof(System.Collections.BitArray);
+            parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+            parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            if (item.Rating == null)
+            {
+                parts.Add("NULL::integer");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.Rating));
+            }
+            if (item.Comment == null)
+            {
+                parts.Add("NULL::text");
+            }
+            else
+            {
+                var p3 = "@p" + index++;
+                parameters[p3] = item.Comment;
+                parts.Add(p3);
+            }
+            if (item.CreatedAt == null)
+            {
+                parts.Add("NULL::timestamp");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+            }
+            if (item.UpdatedAt == null)
+            {
+                parts.Add("NULL::timestamp with time zone");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.UpdatedAt));
+            }
+            if (item.HelpfulFlags == null)
+            {
+                parts.Add("NULL::bit");
+            }
+            else
+            {
+                var p6 = "@p" + index++;
+                parameters[p6] = item.HelpfulFlags;
+                parts.Add(p6);
+            }
 
-            selects.Add(i == 0
-                ? $"SELECT CAST({p0} AS int4) AS member_id, CAST({p1} AS int4) AS book_id, CAST({p2} AS int4) AS rating, CAST({p3} AS text) AS \"comment\", CAST({p4} AS timestamp) AS created_at, CAST({p5} AS timestamptz) AS \"Updated At\", CAST({p6} AS bit) AS \"Helpful Flags\""
-                : $"SELECT CAST({p0} AS int4), CAST({p1} AS int4), CAST({p2} AS int4), CAST({p3} AS text), CAST({p4} AS timestamp), CAST({p5} AS timestamptz), CAST({p6} AS bit)");
+            // The first select declares the column names, the rest list the values only.
+            if (i == 0)
+            {
+                var named = new List<string>();
+                named.Add(parts[0] + " AS " + "member_id");
+                named.Add(parts[1] + " AS " + "book_id");
+                named.Add(parts[2] + " AS " + "rating");
+                named.Add(parts[3] + " AS " + "\"comment\"");
+                named.Add(parts[4] + " AS " + "created_at");
+                named.Add(parts[5] + " AS " + "\"Updated At\"");
+                named.Add(parts[6] + " AS " + "\"Helpful Flags\"");
+                selects.Add("SELECT " + string.Join(", ", named));
+            }
+            else
+            {
+                selects.Add("SELECT " + string.Join(", ", parts));
+            }
         }
 
         var source = string.Join(" UNION ALL ", selects);
@@ -252,7 +306,6 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
             .Append($"FROM ({source}) AS t2")
             .Append($"WHERE {e.MemberId} = t2.member_id AND {e.BookId} = t2.book_id")
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             );
 
         if (reload)
@@ -280,39 +333,5 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
     {
         return item.MemberId != default
             && item.BookId != default;
-    }
-
-    /// <summary>Returns the placeholder of a parameter, cast to the type of its column.</summary>
-    private static string CastPlaceholder(string placeholder, string columnType)
-    {
-        var type = (columnType ?? string.Empty).Trim();
-
-        // The catalog reports an array column with its internal name, e.g. "_text".
-        if (type.StartsWith("_", StringComparison.Ordinal) && type.Length > 1)
-        {
-            type = ArrayElementType(type.Substring(1)) + "[]";
-        }
-
-        if (type.Length == 0)
-        {
-            return placeholder;
-        }
-
-        return "CAST(" + placeholder + " AS " + type + ")";
-    }
-
-    /// <summary>Returns the name of the element type of an array column.</summary>
-    private static string ArrayElementType(string elementType)
-    {
-        return elementType switch
-        {
-            "int2" => "smallint",
-            "int4" => "integer",
-            "int8" => "bigint",
-            "float4" => "real",
-            "float8" => "double precision",
-            "bpchar" => "character",
-            var other => other,
-        };
     }
 }

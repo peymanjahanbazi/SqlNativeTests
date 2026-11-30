@@ -119,7 +119,6 @@ public partial class DboReviewsRepository : TableRepositoryMsSql<DboReviewsRow, 
         var loadRecord = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
 
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
@@ -129,35 +128,53 @@ public partial class DboReviewsRepository : TableRepositoryMsSql<DboReviewsRow, 
 
             if (!skipPrimaryKey)
             {
-                var p0 = "@p" + index++;
-                parameters[p0] = item.MemberId;
-                parameterTypes[p0] = typeof(int);
-                placeholders.Add(p0);
-                var p1 = "@p" + index++;
-                parameters[p1] = item.BookId;
-                parameterTypes[p1] = typeof(int);
-                placeholders.Add(p1);
+                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
+                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
             }
-            var p2 = "@p" + index++;
-            parameters[p2] = item.Rating;
-            parameterTypes[p2] = typeof(int);
-            placeholders.Add(p2);
-            var p3 = "@p" + index++;
-            parameters[p3] = item.Comment;
-            parameterTypes[p3] = typeof(string);
-            placeholders.Add(p3);
-            var p4 = "@p" + index++;
-            parameters[p4] = item.CreatedAt;
-            parameterTypes[p4] = typeof(DateTime);
-            placeholders.Add(p4);
-            var p5 = "@p" + index++;
-            parameters[p5] = item.UpdatedAt;
-            parameterTypes[p5] = typeof(DateTimeOffset);
-            placeholders.Add(p5);
-            var p6 = "@p" + index++;
-            parameters[p6] = item.HelpfulFlags;
-            parameterTypes[p6] = typeof(byte[]);
-            placeholders.Add(p6);
+            if (item.Rating == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.Rating));
+            }
+            if (item.Comment == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p3 = "@p" + index++;
+                parameters[p3] = item.Comment;
+                placeholders.Add(p3);
+            }
+            if (item.CreatedAt == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+            }
+            if (item.UpdatedAt == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.UpdatedAt));
+            }
+            if (item.HelpfulFlags == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p6 = "@p" + index++;
+                parameters[p6] = item.HelpfulFlags;
+                placeholders.Add(p6);
+            }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
         }
@@ -171,7 +188,6 @@ public partial class DboReviewsRepository : TableRepositoryMsSql<DboReviewsRow, 
                 .Append("OUTPUT INSERTED.*")
                 .Append("VALUES " + string.Join(", ", tuples))
                 .AddParameters(parameters)
-                .AddParameterTypes(parameterTypes)
                 ).ExecuteAsync<DboReviewsRow>(ct).ConfigureAwait(false);
 
             for (var i = 0; i < rows.Count && i < loaded.Count; i++)
@@ -196,7 +212,6 @@ public partial class DboReviewsRepository : TableRepositoryMsSql<DboReviewsRow, 
             .Append($"({(skipPrimaryKey ? $"{e.Rating}, {e.Comment}, {e.CreatedAt}, {e.UpdatedAt}, {e.HelpfulFlags}" : $"{e.MemberId}, {e.BookId}, {e.Rating}, {e.Comment}, {e.CreatedAt}, {e.UpdatedAt}, {e.HelpfulFlags}")})")
             .Append("VALUES " + string.Join(", ", tuples))
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
     }
 
@@ -209,39 +224,78 @@ public partial class DboReviewsRepository : TableRepositoryMsSql<DboReviewsRow, 
 
         var reload = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var selects = new List<string>();
         var index = 1;
 
         for (var i = 0; i < rows.Count; i++)
         {
             var item = rows[i];
-            var p0 = "@p" + index++;
-            var p1 = "@p" + index++;
-            var p2 = "@p" + index++;
-            var p3 = "@p" + index++;
-            var p4 = "@p" + index++;
-            var p5 = "@p" + index++;
-            var p6 = "@p" + index++;
+            var parts = new List<string>();
 
-            parameters[p0] = item.MemberId;
-            parameterTypes[p0] = typeof(int);
-            parameters[p1] = item.BookId;
-            parameterTypes[p1] = typeof(int);
-            parameters[p2] = item.Rating;
-            parameterTypes[p2] = typeof(int);
-            parameters[p3] = item.Comment;
-            parameterTypes[p3] = typeof(string);
-            parameters[p4] = item.CreatedAt;
-            parameterTypes[p4] = typeof(DateTime);
-            parameters[p5] = item.UpdatedAt;
-            parameterTypes[p5] = typeof(DateTimeOffset);
-            parameters[p6] = item.HelpfulFlags;
-            parameterTypes[p6] = typeof(byte[]);
+            parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+            parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            if (item.Rating == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.Rating));
+            }
+            if (item.Comment == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p3 = "@p" + index++;
+                parameters[p3] = item.Comment;
+                parts.Add(p3);
+            }
+            if (item.CreatedAt == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+            }
+            if (item.UpdatedAt == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.UpdatedAt));
+            }
+            if (item.HelpfulFlags == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p6 = "@p" + index++;
+                parameters[p6] = item.HelpfulFlags;
+                parts.Add(p6);
+            }
 
-            selects.Add(i == 0
-                ? $"SELECT CAST({p0} AS int) AS member_id, CAST({p1} AS int) AS book_id, CAST({p2} AS int) AS rating, CAST({p3} AS nvarchar) AS comment, CAST({p4} AS datetime2) AS created_at, CAST({p5} AS datetimeoffset) AS [Updated At], CAST({p6} AS binary) AS [Helpful Flags]"
-                : $"SELECT CAST({p0} AS int), CAST({p1} AS int), CAST({p2} AS int), CAST({p3} AS nvarchar), CAST({p4} AS datetime2), CAST({p5} AS datetimeoffset), CAST({p6} AS binary)");
+            // The first select declares the column names, the rest list the values only.
+            if (i == 0)
+            {
+                var named = new List<string>();
+                named.Add(parts[0] + " AS " + "member_id");
+                named.Add(parts[1] + " AS " + "book_id");
+                named.Add(parts[2] + " AS " + "rating");
+                named.Add(parts[3] + " AS " + "comment");
+                named.Add(parts[4] + " AS " + "created_at");
+                named.Add(parts[5] + " AS " + "[Updated At]");
+                named.Add(parts[6] + " AS " + "[Helpful Flags]");
+                selects.Add("SELECT " + string.Join(", ", named));
+            }
+            else
+            {
+                selects.Add("SELECT " + string.Join(", ", parts));
+            }
         }
 
         var source = string.Join(" UNION ALL ", selects);
@@ -256,7 +310,6 @@ public partial class DboReviewsRepository : TableRepositoryMsSql<DboReviewsRow, 
             .Append($"FROM {e}")
             .Append($"INNER JOIN ({source}) AS t2 ON {e.MemberId} = t2.member_id AND {e.BookId} = t2.book_id")
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             );
 
         if (reload)

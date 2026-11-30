@@ -24,13 +24,13 @@ public partial class Loans : OracleTableStructure
     public TableColumn ReminderTime { get; private set; }
     public Loans()
     {
-        LoanId = new OracleColumn("LOAN_ID", false, "NUMBER(10)", typeof(long), 0, this);
-        BookId = new OracleColumn("BOOK_ID", false, "NUMBER(10)", typeof(long), 0, this);
-        MemberId = new OracleColumn("MEMBER_ID", false, "NUMBER(10)", typeof(long), 0, this);
+        LoanId = new OracleColumn("LOAN_ID", false, "NUMBER", typeof(decimal), 0, this);
+        BookId = new OracleColumn("BOOK_ID", false, "NUMBER", typeof(decimal), 0, this);
+        MemberId = new OracleColumn("MEMBER_ID", false, "NUMBER", typeof(decimal), 0, this);
         LoanDate = new OracleColumn("LOAN_DATE", false, "DATE", typeof(DateTime), 0, this);
         DueDate = new OracleColumn("DUE_DATE", false, "DATE", typeof(DateTime), 0, this);
         ReturnDate = new OracleColumn("RETURN_DATE", false, "DATE", typeof(DateTime), 0, this);
-        FineAmount = new OracleColumn("Fine Amount", true, "NUMBER(12,2)", typeof(decimal), 0, this);
+        FineAmount = new OracleColumn("Fine Amount", true, "NUMBER", typeof(decimal), 0, this);
         MaxDuration = new OracleColumn("MAX_DURATION", false, "INTERVAL DAY(2) TO SECOND(6)", typeof(string), 0, this);
         ReminderTime = new OracleColumn("ReminderTime", true, "INTERVAL DAY(2) TO SECOND(6)", typeof(string), 0, this);
     }
@@ -38,9 +38,9 @@ public partial class Loans : OracleTableStructure
 
 public partial class LoansRow : TableRow
 {
-    public long LoanId { get; set; }
-    public long? BookId { get; set; }
-    public long? MemberId { get; set; }
+    public decimal LoanId { get; set; }
+    public decimal? BookId { get; set; }
+    public decimal? MemberId { get; set; }
     public DateTime? LoanDate { get; set; }
     public DateTime? DueDate { get; set; }
     public DateTime? ReturnDate { get; set; }
@@ -63,9 +63,9 @@ public partial class LoansRow : TableRow
 
     public override void SetFields(DbDataReader reader, int[] orders)
     {
-        if (orders[0] != -1 && !reader.IsDBNull(orders[0])) LoanId = Convert.ToInt64(reader.GetValue(orders[0]));
-        if (orders[1] != -1 && !reader.IsDBNull(orders[1])) BookId = Convert.ToInt64(reader.GetValue(orders[1]));
-        if (orders[2] != -1 && !reader.IsDBNull(orders[2])) MemberId = Convert.ToInt64(reader.GetValue(orders[2]));
+        if (orders[0] != -1 && !reader.IsDBNull(orders[0])) LoanId = Convert.ToDecimal(reader.GetValue(orders[0]));
+        if (orders[1] != -1 && !reader.IsDBNull(orders[1])) BookId = Convert.ToDecimal(reader.GetValue(orders[1]));
+        if (orders[2] != -1 && !reader.IsDBNull(orders[2])) MemberId = Convert.ToDecimal(reader.GetValue(orders[2]));
         if (orders[3] != -1 && !reader.IsDBNull(orders[3])) LoanDate = Convert.ToDateTime(reader.GetValue(orders[3]));
         if (orders[4] != -1 && !reader.IsDBNull(orders[4])) DueDate = Convert.ToDateTime(reader.GetValue(orders[4]));
         if (orders[5] != -1 && !reader.IsDBNull(orders[5])) ReturnDate = Convert.ToDateTime(reader.GetValue(orders[5]));
@@ -94,20 +94,15 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
         }
 
         var keys = new List<string>();
-        var parameters = new Dictionary<string, object?>();
-        var index = 1;
         foreach (var item in rows)
         {
-            var p = ":p" + index++;
-            parameters[p] = item.LoanId;
-            keys.Add(p);
+            keys.Add(SqlLiteral.ToLiteral(item.LoanId));
         }
 
         return Context.BuildQuery<Loans>((q, e) => q
             .Config(() => e.DisableAlias = true)
             .Append($"DELETE FROM {e}")
             .Append($"WHERE {e.LoanId} IN (" + string.Join(", ", keys) + ")")
-            .AddParameters(parameters)
             ).ExecuteNonQueryAsync(ct);
     }
 
@@ -131,34 +126,76 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
 
             if (!skipPrimaryKey)
             {
-                var p0 = ":p" + index++;
-                parameters[p0] = item.LoanId;
-                placeholders.Add(p0);
+                placeholders.Add(SqlLiteral.ToLiteral(item.LoanId));
             }
-            var p1 = ":p" + index++;
-            parameters[p1] = item.BookId;
-            placeholders.Add(p1);
-            var p2 = ":p" + index++;
-            parameters[p2] = item.MemberId;
-            placeholders.Add(p2);
-            var p3 = ":p" + index++;
-            parameters[p3] = item.LoanDate;
-            placeholders.Add(p3);
-            var p4 = ":p" + index++;
-            parameters[p4] = item.DueDate;
-            placeholders.Add(p4);
-            var p5 = ":p" + index++;
-            parameters[p5] = item.ReturnDate;
-            placeholders.Add(p5);
-            var p6 = ":p" + index++;
-            parameters[p6] = item.FineAmount;
-            placeholders.Add(p6);
-            var p7 = ":p" + index++;
-            parameters[p7] = item.MaxDuration;
-            placeholders.Add(p7);
-            var p8 = ":p" + index++;
-            parameters[p8] = item.ReminderTime;
-            placeholders.Add(p8);
+            if (item.BookId == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
+            }
+            if (item.MemberId == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
+            }
+            if (item.LoanDate == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.LoanDate));
+            }
+            if (item.DueDate == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.DueDate));
+            }
+            if (item.ReturnDate == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+            }
+            if (item.FineAmount == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.FineAmount));
+            }
+            if (item.MaxDuration == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p7 = ":p" + index++;
+                parameters[p7] = item.MaxDuration;
+                placeholders.Add(p7);
+            }
+            if (item.ReminderTime == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p8 = ":p" + index++;
+                parameters[p8] = item.ReminderTime;
+                placeholders.Add(p8);
+            }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
         }
@@ -178,9 +215,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             var reloadIndex = 1;
             foreach (var item in rows)
             {
-                var p = ":p" + reloadIndex++;
-                reloadParameters[p] = item.LoanId;
-                reloadParts.Add(p);
+                reloadParts.Add(SqlLiteral.ToLiteral(item.LoanId));
             }
 
             var loaded = await Context.BuildQuery<Loans>((q, e) => q
@@ -190,7 +225,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
                 .AddParameters(reloadParameters)
             ).ExecuteAsync<LoansRow>(ct).ConfigureAwait(false);
 
-            var byKey = new Dictionary<long, LoansRow>(rows.Count);
+            var byKey = new Dictionary<decimal, LoansRow>(rows.Count);
             foreach (var src in loaded)
             {
                 byKey[src.LoanId] = src;
@@ -225,58 +260,112 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
 
         var reload = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var selects = new List<string>();
         var index = 1;
 
         for (var i = 0; i < rows.Count; i++)
         {
             var item = rows[i];
-            var p0 = ":p" + index++;
-            var p1 = ":p" + index++;
-            var p2 = ":p" + index++;
-            var p3 = ":p" + index++;
-            var p4 = ":p" + index++;
-            var p5 = ":p" + index++;
-            var p6 = ":p" + index++;
-            var p7 = ":p" + index++;
-            var p8 = ":p" + index++;
+            var parts = new List<string>();
 
-            parameters[p0] = item.LoanId;
-            parameterTypes[p0] = typeof(long);
-            parameters[p1] = item.BookId;
-            parameterTypes[p1] = typeof(long);
-            parameters[p2] = item.MemberId;
-            parameterTypes[p2] = typeof(long);
-            parameters[p3] = item.LoanDate;
-            parameterTypes[p3] = typeof(DateTime);
-            parameters[p4] = item.DueDate;
-            parameterTypes[p4] = typeof(DateTime);
-            parameters[p5] = item.ReturnDate;
-            parameterTypes[p5] = typeof(DateTime);
-            parameters[p6] = item.FineAmount;
-            parameterTypes[p6] = typeof(decimal);
-            parameters[p7] = item.MaxDuration;
-            parameterTypes[p7] = typeof(string);
-            parameters[p8] = item.ReminderTime;
-            parameterTypes[p8] = typeof(string);
+            parts.Add(SqlLiteral.ToLiteral(item.LoanId));
+            if (item.BookId == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            }
+            if (item.MemberId == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+            }
+            if (item.LoanDate == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.LoanDate));
+            }
+            if (item.DueDate == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.DueDate));
+            }
+            if (item.ReturnDate == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+            }
+            if (item.FineAmount == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.FineAmount));
+            }
+            if (item.MaxDuration == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p7 = ":p" + index++;
+                parameters[p7] = item.MaxDuration;
+                parts.Add(p7);
+            }
+            if (item.ReminderTime == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p8 = ":p" + index++;
+                parameters[p8] = item.ReminderTime;
+                parts.Add(p8);
+            }
 
-            selects.Add(i == 0
-                ? $"SELECT CAST({p0} AS NUMBER(10)) AS LOAN_ID, CAST({p1} AS NUMBER(10)) AS BOOK_ID, CAST({p2} AS NUMBER(10)) AS MEMBER_ID, CAST({p3} AS DATE) AS LOAN_DATE, CAST({p4} AS DATE) AS DUE_DATE, CAST({p5} AS DATE) AS RETURN_DATE, CAST({p6} AS NUMBER(12,2)) AS \"Fine Amount\", CAST({p7} AS INTERVAL DAY(2) TO SECOND(6)) AS MAX_DURATION, CAST({p8} AS INTERVAL DAY(2) TO SECOND(6)) AS \"ReminderTime\""
-                : $"SELECT CAST({p0} AS NUMBER(10)), CAST({p1} AS NUMBER(10)), CAST({p2} AS NUMBER(10)), CAST({p3} AS DATE), CAST({p4} AS DATE), CAST({p5} AS DATE), CAST({p6} AS NUMBER(12,2)), CAST({p7} AS INTERVAL DAY(2) TO SECOND(6)), CAST({p8} AS INTERVAL DAY(2) TO SECOND(6))");
+            // The first select declares the column names, the rest list the values only.
+            if (i == 0)
+            {
+                var named = new List<string>();
+                named.Add(parts[0] + " AS " + "LOAN_ID");
+                named.Add(parts[1] + " AS " + "BOOK_ID");
+                named.Add(parts[2] + " AS " + "MEMBER_ID");
+                named.Add(parts[3] + " AS " + "LOAN_DATE");
+                named.Add(parts[4] + " AS " + "DUE_DATE");
+                named.Add(parts[5] + " AS " + "RETURN_DATE");
+                named.Add(parts[6] + " AS " + "\"Fine Amount\"");
+                named.Add(parts[7] + " AS " + "MAX_DURATION");
+                named.Add(parts[8] + " AS " + "\"ReminderTime\"");
+                selects.Add("SELECT " + string.Join(", ", named));
+            }
+            else
+            {
+                selects.Add("SELECT " + string.Join(", ", parts));
+            }
         }
 
         var source = string.Join(" UNION ALL ", selects);
 
-        // Oracle has no UPDATE ... JOIN, so the batch update is written as a
-        // MERGE INTO ... USING (...) t2 ON ... WHEN MATCHED THEN UPDATE SET ...
         var query = Context.BuildQuery<Loans>((q, e) => q
-            .Config(() => e.Alias = "t1")
-            .Append($"MERGE INTO {e}")
-            .Append($"USING ({source}) t2 ON (t1.LOAN_ID = t2.LOAN_ID)")
-            .Append($"WHEN MATCHED THEN UPDATE SET BOOK_ID = t2.BOOK_ID, MEMBER_ID = t2.MEMBER_ID, LOAN_DATE = t2.LOAN_DATE, DUE_DATE = t2.DUE_DATE, RETURN_DATE = t2.RETURN_DATE, \"Fine Amount\" = t2.\"Fine Amount\", MAX_DURATION = t2.MAX_DURATION, \"ReminderTime\" = t2.\"ReminderTime\"")
+            .Append($"UPDATE {e}")
+            .Append($"JOIN ({source}) t2 ON {e.LoanId} = t2.LOAN_ID")
+            .Append($"SET {e.BookId} = t2.BOOK_ID, {e.MemberId} = t2.MEMBER_ID, {e.LoanDate} = t2.LOAN_DATE, {e.DueDate} = t2.DUE_DATE, {e.ReturnDate} = t2.RETURN_DATE, {e.FineAmount} = t2.\"Fine Amount\", {e.MaxDuration} = t2.MAX_DURATION, {e.ReminderTime} = t2.\"ReminderTime\"")
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             );
 
         if (reload)

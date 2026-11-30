@@ -93,20 +93,15 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
         }
 
         var keys = new List<string>();
-        var parameters = new Dictionary<string, object?>();
-        var index = 1;
         foreach (var item in rows)
         {
-            var p = "@p" + index++;
-            parameters[p] = item.MemberId;
-            keys.Add(p);
+            keys.Add(SqlLiteral.ToLiteral(item.MemberId));
         }
 
         return Context.BuildQuery<Members>((q, e) => q
             .Config(() => e.DisableAlias = true)
             .Append($"DELETE FROM {e}")
             .Append($"WHERE {e.MemberId} IN (" + string.Join(", ", keys) + ")")
-            .AddParameters(parameters)
             ).ExecuteNonQueryAsync(ct);
     }
 
@@ -124,15 +119,101 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
         {
             foreach (var item in rows)
             {
+                var insertParameters = new Dictionary<string, object?>();
+                var values = new List<string>();
+                var insertIndex = 1;
+
+                if (!skipPrimaryKey)
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.MemberId));
+                }
+
+                if (item.FirstName == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p1 = "@p" + insertIndex++;
+                    insertParameters[p1] = item.FirstName;
+                    values.Add(p1);
+                }
+                if (item.LastName == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p2 = "@p" + insertIndex++;
+                    insertParameters[p2] = item.LastName;
+                    values.Add(p2);
+                }
+                if (item.MembershipDate == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.MembershipDate));
+                }
+                if (item.Status == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p4 = "@p" + insertIndex++;
+                    insertParameters[p4] = item.Status;
+                    values.Add(p4);
+                }
+                if (item.LoyaltyPoints == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.LoyaltyPoints));
+                }
+                if (item.Preferences == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p6 = "@p" + insertIndex++;
+                    insertParameters[p6] = item.Preferences;
+                    values.Add(p6);
+                }
+                if (item.LastLoginIp == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p7 = "@p" + insertIndex++;
+                    insertParameters[p7] = item.LastLoginIp;
+                    values.Add(p7);
+                }
+                if (item.HomeLocation == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p8 = "@p" + insertIndex++;
+                    insertParameters[p8] = item.HomeLocation;
+                    values.Add(p8);
+                }
+
                 await Context.BuildQuery<Members>((q, e) => q
                     .Config(() => e.DisableAlias = true)
                     .Append($"INSERT INTO {e}")
                     .Append($"({(skipPrimaryKey ? $"{e.FirstName}, {e.LastName}, {e.MembershipDate}, {e.Status}, {e.LoyaltyPoints}, {e.Preferences}, {e.LastLoginIp}, {e.HomeLocation}" : $"{e.MemberId}, {e.FirstName}, {e.LastName}, {e.MembershipDate}, {e.Status}, {e.LoyaltyPoints}, {e.Preferences}, {e.LastLoginIp}, {e.HomeLocation}")})")
-                    .Append($"{(skipPrimaryKey ? $"VALUES (@FirstName, @LastName, @MembershipDate, @Status, @LoyaltyPoints, @Preferences, @LastLoginIp, @HomeLocation)" : $"VALUES (@MemberId, @FirstName, @LastName, @MembershipDate, @Status, @LoyaltyPoints, @Preferences, @LastLoginIp, @HomeLocation)")}")
-                    .AddParameters(new { MemberId = item.MemberId, FirstName = item.FirstName, LastName = item.LastName, MembershipDate = item.MembershipDate, Status = item.Status, LoyaltyPoints = item.LoyaltyPoints, Preferences = item.Preferences, LastLoginIp = item.LastLoginIp, HomeLocation = item.HomeLocation })
+                    .Append("VALUES (" + string.Join(", ", values) + ")")
+                    .AddParameters(insertParameters)
                     ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
-                var loaded = await SelectAsync(t => $"{t.MemberId} = {(skipPrimaryKey ? "LAST_INSERT_ID()" : $"@MemberId")}", new { MemberId = item.MemberId }, ct).ConfigureAwait(false);
+                var loaded = await SelectAsync(t => $"{t.MemberId} = {(skipPrimaryKey ? "LAST_INSERT_ID()" : SqlLiteral.ToLiteral(item.MemberId))}", null, ct).ConfigureAwait(false);
                 if (loaded.Count > 0)
                 {
                     var source = loaded[0];
@@ -152,7 +233,6 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
         }
 
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
@@ -161,35 +241,85 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
             var placeholders = new List<string>();
             if (!skipPrimaryKey)
             {
-                var p0 = "@p" + index++;
-                parameters[p0] = item.MemberId;
-                placeholders.Add(p0);
+                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
             }
 
-            var p1 = "@p" + index++;
-            parameters[p1] = item.FirstName;
-            placeholders.Add(p1);
-            var p2 = "@p" + index++;
-            parameters[p2] = item.LastName;
-            placeholders.Add(p2);
-            var p3 = "@p" + index++;
-            parameters[p3] = item.MembershipDate;
-            placeholders.Add(p3);
-            var p4 = "@p" + index++;
-            parameters[p4] = item.Status;
-            placeholders.Add(p4);
-            var p5 = "@p" + index++;
-            parameters[p5] = item.LoyaltyPoints;
-            placeholders.Add(p5);
-            var p6 = "@p" + index++;
-            parameters[p6] = item.Preferences;
-            placeholders.Add(p6);
-            var p7 = "@p" + index++;
-            parameters[p7] = item.LastLoginIp;
-            placeholders.Add(p7);
-            var p8 = "@p" + index++;
-            parameters[p8] = item.HomeLocation;
-            placeholders.Add(p8);
+            if (item.FirstName == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p1 = "@p" + index++;
+                parameters[p1] = item.FirstName;
+                placeholders.Add(p1);
+            }
+            if (item.LastName == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p2 = "@p" + index++;
+                parameters[p2] = item.LastName;
+                placeholders.Add(p2);
+            }
+            if (item.MembershipDate == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.MembershipDate));
+            }
+            if (item.Status == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p4 = "@p" + index++;
+                parameters[p4] = item.Status;
+                placeholders.Add(p4);
+            }
+            if (item.LoyaltyPoints == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.LoyaltyPoints));
+            }
+            if (item.Preferences == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p6 = "@p" + index++;
+                parameters[p6] = item.Preferences;
+                placeholders.Add(p6);
+            }
+            if (item.LastLoginIp == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p7 = "@p" + index++;
+                parameters[p7] = item.LastLoginIp;
+                placeholders.Add(p7);
+            }
+            if (item.HomeLocation == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p8 = "@p" + index++;
+                parameters[p8] = item.HomeLocation;
+                placeholders.Add(p8);
+            }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
         }
@@ -200,7 +330,6 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
             .Append($"({(skipPrimaryKey ? $"{e.FirstName}, {e.LastName}, {e.MembershipDate}, {e.Status}, {e.LoyaltyPoints}, {e.Preferences}, {e.LastLoginIp}, {e.HomeLocation}" : $"{e.MemberId}, {e.FirstName}, {e.LastName}, {e.MembershipDate}, {e.Status}, {e.LoyaltyPoints}, {e.Preferences}, {e.LastLoginIp}, {e.HomeLocation}")})")
             .Append("VALUES " + string.Join(", ", tuples))
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
     }
 
@@ -213,46 +342,111 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
 
         var reload = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
         for (var i = 0; i < rows.Count; i++)
         {
             var item = rows[i];
-            var p0 = "@p" + index++;
-            var p1 = "@p" + index++;
-            var p2 = "@p" + index++;
-            var p3 = "@p" + index++;
-            var p4 = "@p" + index++;
-            var p5 = "@p" + index++;
-            var p6 = "@p" + index++;
-            var p7 = "@p" + index++;
-            var p8 = "@p" + index++;
+            var parts = new List<string>();
 
-            parameters[p0] = item.MemberId;
-            parameterTypes[p0] = typeof(int);
-            parameters[p1] = item.FirstName;
-            parameterTypes[p1] = typeof(string);
-            parameters[p2] = item.LastName;
-            parameterTypes[p2] = typeof(string);
-            parameters[p3] = item.MembershipDate;
-            parameterTypes[p3] = typeof(DateTime);
-            parameters[p4] = item.Status;
-            parameterTypes[p4] = typeof(string);
-            parameters[p5] = item.LoyaltyPoints;
-            parameterTypes[p5] = typeof(long);
-            parameters[p6] = item.Preferences;
-            parameterTypes[p6] = typeof(string);
-            parameters[p7] = item.LastLoginIp;
-            parameterTypes[p7] = typeof(string);
-            parameters[p8] = item.HomeLocation;
-            parameterTypes[p8] = typeof(string);
-
-            if (i == 0)
-                tuples.Add($"SELECT {p0} AS member_id, {p1} AS first_name, {p2} AS last_name, {p3} AS membership_date, {p4} AS status, {p5} AS LoyaltyPoints, {p6} AS preferences, {p7} AS `last-login-ip`, {p8} AS `Home Location`");
+            parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+            if (item.FirstName == null)
+            {
+                parts.Add("NULL");
+            }
             else
-                tuples.Add($"SELECT {p0}, {p1}, {p2}, {p3}, {p4}, {p5}, {p6}, {p7}, {p8}");
+            {
+                var p1 = "@p" + index++;
+                parameters[p1] = item.FirstName;
+                parts.Add(p1);
+            }
+            if (item.LastName == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p2 = "@p" + index++;
+                parameters[p2] = item.LastName;
+                parts.Add(p2);
+            }
+            if (item.MembershipDate == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.MembershipDate));
+            }
+            if (item.Status == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p4 = "@p" + index++;
+                parameters[p4] = item.Status;
+                parts.Add(p4);
+            }
+            if (item.LoyaltyPoints == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.LoyaltyPoints));
+            }
+            if (item.Preferences == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p6 = "@p" + index++;
+                parameters[p6] = item.Preferences;
+                parts.Add(p6);
+            }
+            if (item.LastLoginIp == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p7 = "@p" + index++;
+                parameters[p7] = item.LastLoginIp;
+                parts.Add(p7);
+            }
+            if (item.HomeLocation == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p8 = "@p" + index++;
+                parameters[p8] = item.HomeLocation;
+                parts.Add(p8);
+            }
+
+            // The first select declares the column names, the rest list the values only.
+            if (i == 0)
+            {
+                var named = new List<string>();
+                named.Add(parts[0] + " AS " + "member_id");
+                named.Add(parts[1] + " AS " + "first_name");
+                named.Add(parts[2] + " AS " + "last_name");
+                named.Add(parts[3] + " AS " + "membership_date");
+                named.Add(parts[4] + " AS " + "status");
+                named.Add(parts[5] + " AS " + "LoyaltyPoints");
+                named.Add(parts[6] + " AS " + "preferences");
+                named.Add(parts[7] + " AS " + "`last-login-ip`");
+                named.Add(parts[8] + " AS " + "`Home Location`");
+                tuples.Add("SELECT " + string.Join(", ", named));
+            }
+            else
+            {
+                tuples.Add("SELECT " + string.Join(", ", parts));
+            }
         }
 
         var valuesClause = string.Join(" UNION ALL ", tuples);
@@ -272,9 +466,7 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
             var reloadIndex = 1;
             foreach (var item in rows)
             {
-                var p = "@p" + reloadIndex++;
-                reloadParameters[p] = item.MemberId;
-                reloadParts.Add(p);
+                reloadParts.Add(SqlLiteral.ToLiteral(item.MemberId));
             }
 
             var loaded = await Context.BuildQuery<Members>((q, e) => q

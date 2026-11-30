@@ -19,19 +19,19 @@ public partial class ReviewRatings : OracleTableStructure
     public TableColumn Rating { get; private set; }
     public ReviewRatings()
     {
-        ReviewMemberId = new OracleColumn("REVIEW_MEMBER_ID", false, "NUMBER(10)", typeof(long), 0, this);
-        ReviewBookId = new OracleColumn("REVIEW_BOOK_ID", false, "NUMBER(10)", typeof(long), 0, this);
-        RaterId = new OracleColumn("RATER_ID", false, "NUMBER(10)", typeof(long), 0, this);
-        Rating = new OracleColumn("RATING", false, "NUMBER(10)", typeof(long), 0, this);
+        ReviewMemberId = new OracleColumn("REVIEW_MEMBER_ID", false, "NUMBER", typeof(decimal), 0, this);
+        ReviewBookId = new OracleColumn("REVIEW_BOOK_ID", false, "NUMBER", typeof(decimal), 0, this);
+        RaterId = new OracleColumn("RATER_ID", false, "NUMBER", typeof(decimal), 0, this);
+        Rating = new OracleColumn("RATING", false, "NUMBER", typeof(decimal), 0, this);
     }
 }
 
 public partial class ReviewRatingsRow : TableRow
 {
-    public long ReviewMemberId { get; set; }
-    public long ReviewBookId { get; set; }
-    public long RaterId { get; set; }
-    public long? Rating { get; set; }
+    public decimal ReviewMemberId { get; set; }
+    public decimal ReviewBookId { get; set; }
+    public decimal RaterId { get; set; }
+    public decimal? Rating { get; set; }
 
     public override int[] GetOrders(DbDataReader reader) => new[]
     {
@@ -43,10 +43,10 @@ public partial class ReviewRatingsRow : TableRow
 
     public override void SetFields(DbDataReader reader, int[] orders)
     {
-        if (orders[0] != -1 && !reader.IsDBNull(orders[0])) ReviewMemberId = Convert.ToInt64(reader.GetValue(orders[0]));
-        if (orders[1] != -1 && !reader.IsDBNull(orders[1])) ReviewBookId = Convert.ToInt64(reader.GetValue(orders[1]));
-        if (orders[2] != -1 && !reader.IsDBNull(orders[2])) RaterId = Convert.ToInt64(reader.GetValue(orders[2]));
-        if (orders[3] != -1 && !reader.IsDBNull(orders[3])) Rating = Convert.ToInt64(reader.GetValue(orders[3]));
+        if (orders[0] != -1 && !reader.IsDBNull(orders[0])) ReviewMemberId = Convert.ToDecimal(reader.GetValue(orders[0]));
+        if (orders[1] != -1 && !reader.IsDBNull(orders[1])) ReviewBookId = Convert.ToDecimal(reader.GetValue(orders[1]));
+        if (orders[2] != -1 && !reader.IsDBNull(orders[2])) RaterId = Convert.ToDecimal(reader.GetValue(orders[2]));
+        if (orders[3] != -1 && !reader.IsDBNull(orders[3])) Rating = Convert.ToDecimal(reader.GetValue(orders[3]));
     }
 }
 
@@ -116,19 +116,18 @@ public partial class ReviewRatingsRepository : TableRepositoryOracle<ReviewRatin
 
             if (!skipPrimaryKey)
             {
-                var p0 = ":p" + index++;
-                parameters[p0] = item.ReviewMemberId;
-                placeholders.Add(p0);
-                var p1 = ":p" + index++;
-                parameters[p1] = item.ReviewBookId;
-                placeholders.Add(p1);
-                var p2 = ":p" + index++;
-                parameters[p2] = item.RaterId;
-                placeholders.Add(p2);
+                placeholders.Add(SqlLiteral.ToLiteral(item.ReviewMemberId));
+                placeholders.Add(SqlLiteral.ToLiteral(item.ReviewBookId));
+                placeholders.Add(SqlLiteral.ToLiteral(item.RaterId));
             }
-            var p3 = ":p" + index++;
-            parameters[p3] = item.Rating;
-            placeholders.Add(p3);
+            if (item.Rating == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.Rating));
+            }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
         }
@@ -150,15 +149,9 @@ public partial class ReviewRatingsRepository : TableRepositoryOracle<ReviewRatin
             {
                 var conditions = new List<string>();
                 var conditionIndex = 0;
-                var pReviewMemberId = ":p" + (reloadIndex + conditionIndex++);
-                parameters[pReviewMemberId] = item.ReviewMemberId;
-                conditions.Add("REVIEW_MEMBER_ID" + " = " + pReviewMemberId);
-                var pReviewBookId = ":p" + (reloadIndex + conditionIndex++);
-                parameters[pReviewBookId] = item.ReviewBookId;
-                conditions.Add("REVIEW_BOOK_ID" + " = " + pReviewBookId);
-                var pRaterId = ":p" + (reloadIndex + conditionIndex++);
-                parameters[pRaterId] = item.RaterId;
-                conditions.Add("RATER_ID" + " = " + pRaterId);
+                conditions.Add("REVIEW_MEMBER_ID" + " = " + SqlLiteral.ToLiteral(item.ReviewMemberId));
+                conditions.Add("REVIEW_BOOK_ID" + " = " + SqlLiteral.ToLiteral(item.ReviewBookId));
+                conditions.Add("RATER_ID" + " = " + SqlLiteral.ToLiteral(item.RaterId));
                 reloadIndex += conditionIndex;
                     reloadParts.Add("(" + string.Join(" AND ", conditions) + ")");
             }
@@ -170,7 +163,7 @@ public partial class ReviewRatingsRepository : TableRepositoryOracle<ReviewRatin
                 .AddParameters(reloadParameters)
             ).ExecuteAsync<ReviewRatingsRow>(ct).ConfigureAwait(false);
 
-            var byKey = new Dictionary<(long, long, long), ReviewRatingsRow>(rows.Count);
+            var byKey = new Dictionary<(decimal, decimal, decimal), ReviewRatingsRow>(rows.Count);
             foreach (var src in loaded)
             {
                 byKey[(src.ReviewMemberId, src.ReviewBookId, src.RaterId)] = src;
@@ -200,43 +193,49 @@ public partial class ReviewRatingsRepository : TableRepositoryOracle<ReviewRatin
 
         var reload = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var selects = new List<string>();
         var index = 1;
 
         for (var i = 0; i < rows.Count; i++)
         {
             var item = rows[i];
-            var p0 = ":p" + index++;
-            var p1 = ":p" + index++;
-            var p2 = ":p" + index++;
-            var p3 = ":p" + index++;
+            var parts = new List<string>();
 
-            parameters[p0] = item.ReviewMemberId;
-            parameterTypes[p0] = typeof(long);
-            parameters[p1] = item.ReviewBookId;
-            parameterTypes[p1] = typeof(long);
-            parameters[p2] = item.RaterId;
-            parameterTypes[p2] = typeof(long);
-            parameters[p3] = item.Rating;
-            parameterTypes[p3] = typeof(long);
+            parts.Add(SqlLiteral.ToLiteral(item.ReviewMemberId));
+            parts.Add(SqlLiteral.ToLiteral(item.ReviewBookId));
+            parts.Add(SqlLiteral.ToLiteral(item.RaterId));
+            if (item.Rating == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.Rating));
+            }
 
-            selects.Add(i == 0
-                ? $"SELECT CAST({p0} AS NUMBER(10)) AS REVIEW_MEMBER_ID, CAST({p1} AS NUMBER(10)) AS REVIEW_BOOK_ID, CAST({p2} AS NUMBER(10)) AS RATER_ID, CAST({p3} AS NUMBER(10)) AS RATING"
-                : $"SELECT CAST({p0} AS NUMBER(10)), CAST({p1} AS NUMBER(10)), CAST({p2} AS NUMBER(10)), CAST({p3} AS NUMBER(10))");
+            // The first select declares the column names, the rest list the values only.
+            if (i == 0)
+            {
+                var named = new List<string>();
+                named.Add(parts[0] + " AS " + "REVIEW_MEMBER_ID");
+                named.Add(parts[1] + " AS " + "REVIEW_BOOK_ID");
+                named.Add(parts[2] + " AS " + "RATER_ID");
+                named.Add(parts[3] + " AS " + "RATING");
+                selects.Add("SELECT " + string.Join(", ", named));
+            }
+            else
+            {
+                selects.Add("SELECT " + string.Join(", ", parts));
+            }
         }
 
         var source = string.Join(" UNION ALL ", selects);
 
-        // Oracle has no UPDATE ... JOIN, so the batch update is written as a
-        // MERGE INTO ... USING (...) t2 ON ... WHEN MATCHED THEN UPDATE SET ...
         var query = Context.BuildQuery<ReviewRatings>((q, e) => q
-            .Config(() => e.Alias = "t1")
-            .Append($"MERGE INTO {e}")
-            .Append($"USING ({source}) t2 ON (t1.REVIEW_MEMBER_ID = t2.REVIEW_MEMBER_ID AND t1.REVIEW_BOOK_ID = t2.REVIEW_BOOK_ID AND t1.RATER_ID = t2.RATER_ID)")
-            .Append($"WHEN MATCHED THEN UPDATE SET RATING = t2.RATING")
+            .Append($"UPDATE {e}")
+            .Append($"JOIN ({source}) t2 ON {e.ReviewMemberId} = t2.REVIEW_MEMBER_ID AND {e.ReviewBookId} = t2.REVIEW_BOOK_ID AND {e.RaterId} = t2.RATER_ID")
+            .Append($"SET {e.Rating} = t2.RATING")
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             );
 
         if (reload)

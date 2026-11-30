@@ -124,20 +124,15 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
         }
 
         var keys = new List<string>();
-        var parameters = new Dictionary<string, object?>();
-        var index = 1;
         foreach (var item in rows)
         {
-            var p = "@p" + index++;
-            parameters[p] = item.BookId;
-            keys.Add(p);
+            keys.Add(SqlLiteral.ToLiteral(item.BookId));
         }
 
         return Context.BuildQuery<PublicBooks>((q, e) => q
             .Config(() => e.DisableAlias = true)
             .Append($"DELETE FROM {e}")
             .Append($"WHERE {e.BookId} IN (" + string.Join(", ", keys) + ")")
-            .AddParameters(parameters)
             ).ExecuteNonQueryAsync(ct);
     }
 
@@ -152,7 +147,6 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
         var loadRecord = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
 
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
@@ -162,67 +156,129 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
 
             if (!skipPrimaryKey)
             {
-                var p0 = "@p" + index++;
-                parameters[p0] = item.BookId;
-                parameterTypes[p0] = typeof(int);
-                placeholders.Add(CastPlaceholder(p0, "int4"));
+                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
             }
-            var p1 = "@p" + index++;
-            parameters[p1] = item.Title;
-            parameterTypes[p1] = typeof(string);
-            placeholders.Add(CastPlaceholder(p1, "varchar"));
-            var p2 = "@p" + index++;
-            parameters[p2] = item.Author;
-            parameterTypes[p2] = typeof(string);
-            placeholders.Add(CastPlaceholder(p2, "varchar"));
-            var p3 = "@p" + index++;
-            parameters[p3] = item.PublishYear;
-            parameterTypes[p3] = typeof(int);
-            placeholders.Add(CastPlaceholder(p3, "int4"));
-            var p4 = "@p" + index++;
-            parameters[p4] = item.Publisher;
-            parameterTypes[p4] = typeof(string);
-            placeholders.Add(CastPlaceholder(p4, "varchar"));
-            var p5 = "@p" + index++;
-            parameters[p5] = item.BookPrice;
-            parameterTypes[p5] = typeof(decimal);
-            placeholders.Add(CastPlaceholder(p5, "numeric"));
-            var p6 = "@p" + index++;
-            parameters[p6] = item.BookEdition;
-            parameterTypes[p6] = typeof(short);
-            placeholders.Add(CastPlaceholder(p6, "int2"));
-            var p7 = "@p" + index++;
-            parameters[p7] = item.BookAvailable;
-            parameterTypes[p7] = typeof(bool);
-            placeholders.Add(CastPlaceholder(p7, "bool"));
-            var p8 = "@p" + index++;
-            parameters[p8] = item.CoverImage;
-            parameterTypes[p8] = typeof(byte[]);
-            placeholders.Add(CastPlaceholder(p8, "bytea"));
-            var p9 = "@p" + index++;
-            parameters[p9] = item.WeightKg;
-            parameterTypes[p9] = typeof(float);
-            placeholders.Add(CastPlaceholder(p9, "float4"));
-            var p10 = "@p" + index++;
-            parameters[p10] = item.ExternalId;
-            parameterTypes[p10] = typeof(Guid);
-            placeholders.Add(CastPlaceholder(p10, "uuid"));
-            var p11 = "@p" + index++;
-            parameters[p11] = item.BookMetadata;
-            parameterTypes[p11] = typeof(string);
-            placeholders.Add(CastPlaceholder(p11, "jsonb"));
-            var p12 = "@p" + index++;
-            parameters[p12] = item.Tags;
-            parameterTypes[p12] = typeof(string[]);
-            placeholders.Add(CastPlaceholder(p12, "_text"));
-            var p13 = "@p" + index++;
-            parameters[p13] = item.LanguageCode;
-            parameterTypes[p13] = typeof(string);
-            placeholders.Add(CastPlaceholder(p13, "bpchar"));
-            var p14 = "@p" + index++;
-            parameters[p14] = item.SummaryXml;
-            parameterTypes[p14] = typeof(string);
-            placeholders.Add(CastPlaceholder(p14, "xml"));
+            if (item.Title == null)
+            {
+                placeholders.Add("NULL::varchar");
+            }
+            else
+            {
+                var p1 = "@p" + index++;
+                parameters[p1] = item.Title;
+                placeholders.Add(p1);
+            }
+            if (item.Author == null)
+            {
+                placeholders.Add("NULL::varchar");
+            }
+            else
+            {
+                var p2 = "@p" + index++;
+                parameters[p2] = item.Author;
+                placeholders.Add(p2);
+            }
+            if (item.PublishYear == null)
+            {
+                placeholders.Add("NULL::integer");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.PublishYear));
+            }
+            if (item.Publisher == null)
+            {
+                placeholders.Add("NULL::varchar");
+            }
+            else
+            {
+                var p4 = "@p" + index++;
+                parameters[p4] = item.Publisher;
+                placeholders.Add(p4);
+            }
+            if (item.BookPrice == null)
+            {
+                placeholders.Add("NULL::numeric");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.BookPrice));
+            }
+            if (item.BookEdition == null)
+            {
+                placeholders.Add("NULL::smallint");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.BookEdition));
+            }
+            if (item.BookAvailable == null)
+            {
+                placeholders.Add("NULL::boolean");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteralBool(item.BookAvailable));
+            }
+            if (item.CoverImage == null)
+            {
+                placeholders.Add("NULL::bytea");
+            }
+            else
+            {
+                var p8 = "@p" + index++;
+                parameters[p8] = item.CoverImage;
+                placeholders.Add(p8);
+            }
+            if (item.WeightKg == null)
+            {
+                placeholders.Add("NULL::real");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.WeightKg));
+            }
+            placeholders.Add(SqlLiteral.ToLiteral(item.ExternalId));
+            if (item.BookMetadata == null)
+            {
+                placeholders.Add("NULL::jsonb");
+            }
+            else
+            {
+                var p11 = "@p" + index++;
+                parameters[p11] = item.BookMetadata;
+                placeholders.Add(p11);
+            }
+            if (item.Tags == null)
+            {
+                placeholders.Add("NULL::text[]");
+            }
+            else
+            {
+                var p12 = "@p" + index++;
+                parameters[p12] = item.Tags;
+                placeholders.Add(p12);
+            }
+            if (item.LanguageCode == null)
+            {
+                placeholders.Add("NULL::char");
+            }
+            else
+            {
+                var p13 = "@p" + index++;
+                parameters[p13] = item.LanguageCode;
+                placeholders.Add(p13);
+            }
+            if (item.SummaryXml == null)
+            {
+                placeholders.Add("NULL::xml");
+            }
+            else
+            {
+                var p14 = "@p" + index++;
+                parameters[p14] = item.SummaryXml;
+                placeholders.Add(p14);
+            }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
         }
@@ -236,7 +292,6 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
                 .Append("VALUES " + string.Join(", ", tuples))
                 .Append("RETURNING *")
                 .AddParameters(parameters)
-                .AddParameterTypes(parameterTypes)
                 ).ExecuteAsync<PublicBooksRow>(ct).ConfigureAwait(false);
 
             for (var i = 0; i < rows.Count && i < loaded.Count; i++)
@@ -269,7 +324,6 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
             .Append($"({(skipPrimaryKey ? $"{e.Title}, {e.Author}, {e.PublishYear}, {e.Publisher}, {e.BookPrice}, {e.BookEdition}, {e.BookAvailable}, {e.CoverImage}, {e.WeightKg}, {e.ExternalId}, {e.BookMetadata}, {e.Tags}, {e.LanguageCode}, {e.SummaryXml}" : $"{e.BookId}, {e.Title}, {e.Author}, {e.PublishYear}, {e.Publisher}, {e.BookPrice}, {e.BookEdition}, {e.BookAvailable}, {e.CoverImage}, {e.WeightKg}, {e.ExternalId}, {e.BookMetadata}, {e.Tags}, {e.LanguageCode}, {e.SummaryXml}")})")
             .Append("VALUES " + string.Join(", ", tuples))
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
     }
 
@@ -282,63 +336,162 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
 
         var reload = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var selects = new List<string>();
         var index = 1;
 
         for (var i = 0; i < rows.Count; i++)
         {
             var item = rows[i];
-            var p0 = "@p" + index++;
-            var p1 = "@p" + index++;
-            var p2 = "@p" + index++;
-            var p3 = "@p" + index++;
-            var p4 = "@p" + index++;
-            var p5 = "@p" + index++;
-            var p6 = "@p" + index++;
-            var p7 = "@p" + index++;
-            var p8 = "@p" + index++;
-            var p9 = "@p" + index++;
-            var p10 = "@p" + index++;
-            var p11 = "@p" + index++;
-            var p12 = "@p" + index++;
-            var p13 = "@p" + index++;
-            var p14 = "@p" + index++;
+            var parts = new List<string>();
 
-            parameters[p0] = item.BookId;
-            parameterTypes[p0] = typeof(int);
-            parameters[p1] = item.Title;
-            parameterTypes[p1] = typeof(string);
-            parameters[p2] = item.Author;
-            parameterTypes[p2] = typeof(string);
-            parameters[p3] = item.PublishYear;
-            parameterTypes[p3] = typeof(int);
-            parameters[p4] = item.Publisher;
-            parameterTypes[p4] = typeof(string);
-            parameters[p5] = item.BookPrice;
-            parameterTypes[p5] = typeof(decimal);
-            parameters[p6] = item.BookEdition;
-            parameterTypes[p6] = typeof(short);
-            parameters[p7] = item.BookAvailable;
-            parameterTypes[p7] = typeof(bool);
-            parameters[p8] = item.CoverImage;
-            parameterTypes[p8] = typeof(byte[]);
-            parameters[p9] = item.WeightKg;
-            parameterTypes[p9] = typeof(float);
-            parameters[p10] = item.ExternalId;
-            parameterTypes[p10] = typeof(Guid);
-            parameters[p11] = item.BookMetadata;
-            parameterTypes[p11] = typeof(string);
-            parameters[p12] = item.Tags;
-            parameterTypes[p12] = typeof(string[]);
-            parameters[p13] = item.LanguageCode;
-            parameterTypes[p13] = typeof(string);
-            parameters[p14] = item.SummaryXml;
-            parameterTypes[p14] = typeof(string);
+            parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            if (item.Title == null)
+            {
+                parts.Add("NULL::varchar");
+            }
+            else
+            {
+                var p1 = "@p" + index++;
+                parameters[p1] = item.Title;
+                parts.Add(p1);
+            }
+            if (item.Author == null)
+            {
+                parts.Add("NULL::varchar");
+            }
+            else
+            {
+                var p2 = "@p" + index++;
+                parameters[p2] = item.Author;
+                parts.Add(p2);
+            }
+            if (item.PublishYear == null)
+            {
+                parts.Add("NULL::integer");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.PublishYear));
+            }
+            if (item.Publisher == null)
+            {
+                parts.Add("NULL::varchar");
+            }
+            else
+            {
+                var p4 = "@p" + index++;
+                parameters[p4] = item.Publisher;
+                parts.Add(p4);
+            }
+            if (item.BookPrice == null)
+            {
+                parts.Add("NULL::numeric");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.BookPrice));
+            }
+            if (item.BookEdition == null)
+            {
+                parts.Add("NULL::smallint");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.BookEdition));
+            }
+            if (item.BookAvailable == null)
+            {
+                parts.Add("NULL::boolean");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteralBool(item.BookAvailable));
+            }
+            if (item.CoverImage == null)
+            {
+                parts.Add("NULL::bytea");
+            }
+            else
+            {
+                var p8 = "@p" + index++;
+                parameters[p8] = item.CoverImage;
+                parts.Add(p8);
+            }
+            if (item.WeightKg == null)
+            {
+                parts.Add("NULL::real");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.WeightKg));
+            }
+            parts.Add(SqlLiteral.ToLiteral(item.ExternalId));
+            if (item.BookMetadata == null)
+            {
+                parts.Add("NULL::jsonb");
+            }
+            else
+            {
+                var p11 = "@p" + index++;
+                parameters[p11] = item.BookMetadata;
+                parts.Add(p11);
+            }
+            if (item.Tags == null)
+            {
+                parts.Add("NULL::text[]");
+            }
+            else
+            {
+                var p12 = "@p" + index++;
+                parameters[p12] = item.Tags;
+                parts.Add(p12);
+            }
+            if (item.LanguageCode == null)
+            {
+                parts.Add("NULL::char");
+            }
+            else
+            {
+                var p13 = "@p" + index++;
+                parameters[p13] = item.LanguageCode;
+                parts.Add(p13);
+            }
+            if (item.SummaryXml == null)
+            {
+                parts.Add("NULL::xml");
+            }
+            else
+            {
+                var p14 = "@p" + index++;
+                parameters[p14] = item.SummaryXml;
+                parts.Add(p14);
+            }
 
-            selects.Add(i == 0
-                ? $"SELECT CAST({p0} AS int4) AS book_id, CAST({p1} AS varchar) AS title, CAST({p2} AS varchar) AS author, CAST({p3} AS int4) AS publish_year, CAST({p4} AS varchar) AS publisher, CAST({p5} AS numeric) AS \"Book Price\", CAST({p6} AS int2) AS \"book-edition\", CAST({p7} AS bool) AS \"BookAvailable\", CAST({p8} AS bytea) AS cover_image, CAST({p9} AS float4) AS \"WEIGHT_KG\", CAST({p10} AS uuid) AS \"externalId\", CAST({p11} AS jsonb) AS \"Book Metadata\", CAST({p12} AS text[]) AS tags, CAST({p13} AS bpchar) AS language_code, CAST({p14} AS xml) AS \"Summary XML\""
-                : $"SELECT CAST({p0} AS int4), CAST({p1} AS varchar), CAST({p2} AS varchar), CAST({p3} AS int4), CAST({p4} AS varchar), CAST({p5} AS numeric), CAST({p6} AS int2), CAST({p7} AS bool), CAST({p8} AS bytea), CAST({p9} AS float4), CAST({p10} AS uuid), CAST({p11} AS jsonb), CAST({p12} AS text[]), CAST({p13} AS bpchar), CAST({p14} AS xml)");
+            // The first select declares the column names, the rest list the values only.
+            if (i == 0)
+            {
+                var named = new List<string>();
+                named.Add(parts[0] + " AS " + "book_id");
+                named.Add(parts[1] + " AS " + "title");
+                named.Add(parts[2] + " AS " + "author");
+                named.Add(parts[3] + " AS " + "publish_year");
+                named.Add(parts[4] + " AS " + "publisher");
+                named.Add(parts[5] + " AS " + "\"Book Price\"");
+                named.Add(parts[6] + " AS " + "\"book-edition\"");
+                named.Add(parts[7] + " AS " + "\"BookAvailable\"");
+                named.Add(parts[8] + " AS " + "cover_image");
+                named.Add(parts[9] + " AS " + "\"WEIGHT_KG\"");
+                named.Add(parts[10] + " AS " + "\"externalId\"");
+                named.Add(parts[11] + " AS " + "\"Book Metadata\"");
+                named.Add(parts[12] + " AS " + "tags");
+                named.Add(parts[13] + " AS " + "language_code");
+                named.Add(parts[14] + " AS " + "\"Summary XML\"");
+                selects.Add("SELECT " + string.Join(", ", named));
+            }
+            else
+            {
+                selects.Add("SELECT " + string.Join(", ", parts));
+            }
         }
 
         var source = string.Join(" UNION ALL ", selects);
@@ -349,7 +502,6 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
             .Append($"FROM ({source}) AS t2")
             .Append($"WHERE {e.BookId} = t2.book_id")
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             );
 
         if (reload)
@@ -384,39 +536,5 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
     protected override bool IsPrimaryKeySet(PublicBooksRow item)
     {
         return item.BookId != default;
-    }
-
-    /// <summary>Returns the placeholder of a parameter, cast to the type of its column.</summary>
-    private static string CastPlaceholder(string placeholder, string columnType)
-    {
-        var type = (columnType ?? string.Empty).Trim();
-
-        // The catalog reports an array column with its internal name, e.g. "_text".
-        if (type.StartsWith("_", StringComparison.Ordinal) && type.Length > 1)
-        {
-            type = ArrayElementType(type.Substring(1)) + "[]";
-        }
-
-        if (type.Length == 0)
-        {
-            return placeholder;
-        }
-
-        return "CAST(" + placeholder + " AS " + type + ")";
-    }
-
-    /// <summary>Returns the name of the element type of an array column.</summary>
-    private static string ArrayElementType(string elementType)
-    {
-        return elementType switch
-        {
-            "int2" => "smallint",
-            "int4" => "integer",
-            "int8" => "bigint",
-            "float4" => "real",
-            "float8" => "double precision",
-            "bpchar" => "character",
-            var other => other,
-        };
     }
 }

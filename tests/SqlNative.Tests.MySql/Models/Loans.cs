@@ -93,20 +93,15 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
         }
 
         var keys = new List<string>();
-        var parameters = new Dictionary<string, object?>();
-        var index = 1;
         foreach (var item in rows)
         {
-            var p = "@p" + index++;
-            parameters[p] = item.LoanId;
-            keys.Add(p);
+            keys.Add(SqlLiteral.ToLiteral(item.LoanId));
         }
 
         return Context.BuildQuery<Loans>((q, e) => q
             .Config(() => e.DisableAlias = true)
             .Append($"DELETE FROM {e}")
             .Append($"WHERE {e.LoanId} IN (" + string.Join(", ", keys) + ")")
-            .AddParameters(parameters)
             ).ExecuteNonQueryAsync(ct);
     }
 
@@ -124,15 +119,89 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
         {
             foreach (var item in rows)
             {
+                var insertParameters = new Dictionary<string, object?>();
+                var values = new List<string>();
+                var insertIndex = 1;
+
+                if (!skipPrimaryKey)
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.LoanId));
+                }
+
+                if (item.BookId == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.BookId));
+                }
+                if (item.MemberId == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.MemberId));
+                }
+                if (item.LoanDate == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.LoanDate));
+                }
+                if (item.DueDate == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.DueDate));
+                }
+                if (item.ReturnDate == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+                }
+                if (item.FineAmount == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.FineAmount));
+                }
+                if (item.MaxDuration == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.MaxDuration));
+                }
+                if (item.ReminderTime == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.ReminderTime));
+                }
+
                 await Context.BuildQuery<Loans>((q, e) => q
                     .Config(() => e.DisableAlias = true)
                     .Append($"INSERT INTO {e}")
                     .Append($"({(skipPrimaryKey ? $"{e.BookId}, {e.MemberId}, {e.LoanDate}, {e.DueDate}, {e.ReturnDate}, {e.FineAmount}, {e.MaxDuration}, {e.ReminderTime}" : $"{e.LoanId}, {e.BookId}, {e.MemberId}, {e.LoanDate}, {e.DueDate}, {e.ReturnDate}, {e.FineAmount}, {e.MaxDuration}, {e.ReminderTime}")})")
-                    .Append($"{(skipPrimaryKey ? $"VALUES (@BookId, @MemberId, @LoanDate, @DueDate, @ReturnDate, @FineAmount, @MaxDuration, @ReminderTime)" : $"VALUES (@LoanId, @BookId, @MemberId, @LoanDate, @DueDate, @ReturnDate, @FineAmount, @MaxDuration, @ReminderTime)")}")
-                    .AddParameters(new { LoanId = item.LoanId, BookId = item.BookId, MemberId = item.MemberId, LoanDate = item.LoanDate, DueDate = item.DueDate, ReturnDate = item.ReturnDate, FineAmount = item.FineAmount, MaxDuration = item.MaxDuration, ReminderTime = item.ReminderTime })
+                    .Append("VALUES (" + string.Join(", ", values) + ")")
+                    .AddParameters(insertParameters)
                     ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
-                var loaded = await SelectAsync(t => $"{t.LoanId} = {(skipPrimaryKey ? "LAST_INSERT_ID()" : $"@LoanId")}", new { LoanId = item.LoanId }, ct).ConfigureAwait(false);
+                var loaded = await SelectAsync(t => $"{t.LoanId} = {(skipPrimaryKey ? "LAST_INSERT_ID()" : SqlLiteral.ToLiteral(item.LoanId))}", null, ct).ConfigureAwait(false);
                 if (loaded.Count > 0)
                 {
                     var source = loaded[0];
@@ -152,7 +221,6 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
         }
 
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
@@ -161,35 +229,73 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             var placeholders = new List<string>();
             if (!skipPrimaryKey)
             {
-                var p0 = "@p" + index++;
-                parameters[p0] = item.LoanId;
-                placeholders.Add(p0);
+                placeholders.Add(SqlLiteral.ToLiteral(item.LoanId));
             }
 
-            var p1 = "@p" + index++;
-            parameters[p1] = item.BookId;
-            placeholders.Add(p1);
-            var p2 = "@p" + index++;
-            parameters[p2] = item.MemberId;
-            placeholders.Add(p2);
-            var p3 = "@p" + index++;
-            parameters[p3] = item.LoanDate;
-            placeholders.Add(p3);
-            var p4 = "@p" + index++;
-            parameters[p4] = item.DueDate;
-            placeholders.Add(p4);
-            var p5 = "@p" + index++;
-            parameters[p5] = item.ReturnDate;
-            placeholders.Add(p5);
-            var p6 = "@p" + index++;
-            parameters[p6] = item.FineAmount;
-            placeholders.Add(p6);
-            var p7 = "@p" + index++;
-            parameters[p7] = item.MaxDuration;
-            placeholders.Add(p7);
-            var p8 = "@p" + index++;
-            parameters[p8] = item.ReminderTime;
-            placeholders.Add(p8);
+            if (item.BookId == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
+            }
+            if (item.MemberId == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
+            }
+            if (item.LoanDate == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.LoanDate));
+            }
+            if (item.DueDate == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.DueDate));
+            }
+            if (item.ReturnDate == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+            }
+            if (item.FineAmount == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.FineAmount));
+            }
+            if (item.MaxDuration == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.MaxDuration));
+            }
+            if (item.ReminderTime == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.ReminderTime));
+            }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
         }
@@ -200,7 +306,6 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             .Append($"({(skipPrimaryKey ? $"{e.BookId}, {e.MemberId}, {e.LoanDate}, {e.DueDate}, {e.ReturnDate}, {e.FineAmount}, {e.MaxDuration}, {e.ReminderTime}" : $"{e.LoanId}, {e.BookId}, {e.MemberId}, {e.LoanDate}, {e.DueDate}, {e.ReturnDate}, {e.FineAmount}, {e.MaxDuration}, {e.ReminderTime}")})")
             .Append("VALUES " + string.Join(", ", tuples))
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
     }
 
@@ -213,46 +318,99 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
 
         var reload = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
         for (var i = 0; i < rows.Count; i++)
         {
             var item = rows[i];
-            var p0 = "@p" + index++;
-            var p1 = "@p" + index++;
-            var p2 = "@p" + index++;
-            var p3 = "@p" + index++;
-            var p4 = "@p" + index++;
-            var p5 = "@p" + index++;
-            var p6 = "@p" + index++;
-            var p7 = "@p" + index++;
-            var p8 = "@p" + index++;
+            var parts = new List<string>();
 
-            parameters[p0] = item.LoanId;
-            parameterTypes[p0] = typeof(int);
-            parameters[p1] = item.BookId;
-            parameterTypes[p1] = typeof(int);
-            parameters[p2] = item.MemberId;
-            parameterTypes[p2] = typeof(int);
-            parameters[p3] = item.LoanDate;
-            parameterTypes[p3] = typeof(DateTime);
-            parameters[p4] = item.DueDate;
-            parameterTypes[p4] = typeof(DateTime);
-            parameters[p5] = item.ReturnDate;
-            parameterTypes[p5] = typeof(DateTime);
-            parameters[p6] = item.FineAmount;
-            parameterTypes[p6] = typeof(decimal);
-            parameters[p7] = item.MaxDuration;
-            parameterTypes[p7] = typeof(TimeSpan);
-            parameters[p8] = item.ReminderTime;
-            parameterTypes[p8] = typeof(TimeSpan);
-
-            if (i == 0)
-                tuples.Add($"SELECT {p0} AS loan_id, {p1} AS book_id, {p2} AS member_id, {p3} AS loan_date, {p4} AS due_date, {p5} AS return_date, {p6} AS `Fine Amount`, {p7} AS max_duration, {p8} AS ReminderTime");
+            parts.Add(SqlLiteral.ToLiteral(item.LoanId));
+            if (item.BookId == null)
+            {
+                parts.Add("NULL");
+            }
             else
-                tuples.Add($"SELECT {p0}, {p1}, {p2}, {p3}, {p4}, {p5}, {p6}, {p7}, {p8}");
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            }
+            if (item.MemberId == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+            }
+            if (item.LoanDate == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.LoanDate));
+            }
+            if (item.DueDate == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.DueDate));
+            }
+            if (item.ReturnDate == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+            }
+            if (item.FineAmount == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.FineAmount));
+            }
+            if (item.MaxDuration == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.MaxDuration));
+            }
+            if (item.ReminderTime == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.ReminderTime));
+            }
+
+            // The first select declares the column names, the rest list the values only.
+            if (i == 0)
+            {
+                var named = new List<string>();
+                named.Add(parts[0] + " AS " + "loan_id");
+                named.Add(parts[1] + " AS " + "book_id");
+                named.Add(parts[2] + " AS " + "member_id");
+                named.Add(parts[3] + " AS " + "loan_date");
+                named.Add(parts[4] + " AS " + "due_date");
+                named.Add(parts[5] + " AS " + "return_date");
+                named.Add(parts[6] + " AS " + "`Fine Amount`");
+                named.Add(parts[7] + " AS " + "max_duration");
+                named.Add(parts[8] + " AS " + "ReminderTime");
+                tuples.Add("SELECT " + string.Join(", ", named));
+            }
+            else
+            {
+                tuples.Add("SELECT " + string.Join(", ", parts));
+            }
         }
 
         var valuesClause = string.Join(" UNION ALL ", tuples);
@@ -272,9 +430,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             var reloadIndex = 1;
             foreach (var item in rows)
             {
-                var p = "@p" + reloadIndex++;
-                reloadParameters[p] = item.LoanId;
-                reloadParts.Add(p);
+                reloadParts.Add(SqlLiteral.ToLiteral(item.LoanId));
             }
 
             var loaded = await Context.BuildQuery<Loans>((q, e) => q

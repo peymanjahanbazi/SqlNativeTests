@@ -123,20 +123,15 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
         }
 
         var keys = new List<string>();
-        var parameters = new Dictionary<string, object?>();
-        var index = 1;
         foreach (var item in rows)
         {
-            var p = "@p" + index++;
-            parameters[p] = item.BookId;
-            keys.Add(p);
+            keys.Add(SqlLiteral.ToLiteral(item.BookId));
         }
 
         return Context.BuildQuery<Books>((q, e) => q
             .Config(() => e.DisableAlias = true)
             .Append($"DELETE FROM {e}")
             .Append($"WHERE {e.BookId} IN (" + string.Join(", ", keys) + ")")
-            .AddParameters(parameters)
             ).ExecuteNonQueryAsync(ct);
     }
 
@@ -154,15 +149,155 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
         {
             foreach (var item in rows)
             {
+                var insertParameters = new Dictionary<string, object?>();
+                var values = new List<string>();
+                var insertIndex = 1;
+
+                if (!skipPrimaryKey)
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.BookId));
+                }
+
+                if (item.Title == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p1 = "@p" + insertIndex++;
+                    insertParameters[p1] = item.Title;
+                    values.Add(p1);
+                }
+                if (item.Author == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p2 = "@p" + insertIndex++;
+                    insertParameters[p2] = item.Author;
+                    values.Add(p2);
+                }
+                if (item.PublishYear == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.PublishYear));
+                }
+                if (item.Publisher == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p4 = "@p" + insertIndex++;
+                    insertParameters[p4] = item.Publisher;
+                    values.Add(p4);
+                }
+                if (item.BookPrice == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.BookPrice));
+                }
+                if (item.BookEdition == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.BookEdition));
+                }
+                if (item.BookAvailable == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteralInt(item.BookAvailable));
+                }
+                if (item.CoverImage == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p8 = "@p" + insertIndex++;
+                    insertParameters[p8] = item.CoverImage;
+                    values.Add(p8);
+                }
+                if (item.WeightKg == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    values.Add(SqlLiteral.ToLiteral(item.WeightKg));
+                }
+                if (item.ExternalId == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p10 = "@p" + insertIndex++;
+                    insertParameters[p10] = item.ExternalId;
+                    values.Add(p10);
+                }
+                if (item.BookMetadata == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p11 = "@p" + insertIndex++;
+                    insertParameters[p11] = item.BookMetadata;
+                    values.Add(p11);
+                }
+                if (item.Tags == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p12 = "@p" + insertIndex++;
+                    insertParameters[p12] = item.Tags;
+                    values.Add(p12);
+                }
+                if (item.LanguageCode == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p13 = "@p" + insertIndex++;
+                    insertParameters[p13] = item.LanguageCode;
+                    values.Add(p13);
+                }
+                if (item.SummaryXml == null)
+                {
+                    values.Add("NULL");
+                }
+                else
+                {
+                    var p14 = "@p" + insertIndex++;
+                    insertParameters[p14] = item.SummaryXml;
+                    values.Add(p14);
+                }
+
                 await Context.BuildQuery<Books>((q, e) => q
                     .Config(() => e.DisableAlias = true)
                     .Append($"INSERT INTO {e}")
                     .Append($"({(skipPrimaryKey ? $"{e.Title}, {e.Author}, {e.PublishYear}, {e.Publisher}, {e.BookPrice}, {e.BookEdition}, {e.BookAvailable}, {e.CoverImage}, {e.WeightKg}, {e.ExternalId}, {e.BookMetadata}, {e.Tags}, {e.LanguageCode}, {e.SummaryXml}" : $"{e.BookId}, {e.Title}, {e.Author}, {e.PublishYear}, {e.Publisher}, {e.BookPrice}, {e.BookEdition}, {e.BookAvailable}, {e.CoverImage}, {e.WeightKg}, {e.ExternalId}, {e.BookMetadata}, {e.Tags}, {e.LanguageCode}, {e.SummaryXml}")})")
-                    .Append($"{(skipPrimaryKey ? $"VALUES (@Title, @Author, @PublishYear, @Publisher, @BookPrice, @BookEdition, @BookAvailable, @CoverImage, @WeightKg, @ExternalId, @BookMetadata, @Tags, @LanguageCode, @SummaryXml)" : $"VALUES (@BookId, @Title, @Author, @PublishYear, @Publisher, @BookPrice, @BookEdition, @BookAvailable, @CoverImage, @WeightKg, @ExternalId, @BookMetadata, @Tags, @LanguageCode, @SummaryXml)")}")
-                    .AddParameters(new { BookId = item.BookId, Title = item.Title, Author = item.Author, PublishYear = item.PublishYear, Publisher = item.Publisher, BookPrice = item.BookPrice, BookEdition = item.BookEdition, BookAvailable = item.BookAvailable, CoverImage = item.CoverImage, WeightKg = item.WeightKg, ExternalId = item.ExternalId, BookMetadata = item.BookMetadata, Tags = item.Tags, LanguageCode = item.LanguageCode, SummaryXml = item.SummaryXml })
+                    .Append("VALUES (" + string.Join(", ", values) + ")")
+                    .AddParameters(insertParameters)
                     ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
-                var loaded = await SelectAsync(t => $"{t.BookId} = {(skipPrimaryKey ? "LAST_INSERT_ID()" : $"@BookId")}", new { BookId = item.BookId }, ct).ConfigureAwait(false);
+                var loaded = await SelectAsync(t => $"{t.BookId} = {(skipPrimaryKey ? "LAST_INSERT_ID()" : SqlLiteral.ToLiteral(item.BookId))}", null, ct).ConfigureAwait(false);
                 if (loaded.Count > 0)
                 {
                     var source = loaded[0];
@@ -188,7 +323,6 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
         }
 
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
@@ -197,53 +331,139 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             var placeholders = new List<string>();
             if (!skipPrimaryKey)
             {
-                var p0 = "@p" + index++;
-                parameters[p0] = item.BookId;
-                placeholders.Add(p0);
+                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
             }
 
-            var p1 = "@p" + index++;
-            parameters[p1] = item.Title;
-            placeholders.Add(p1);
-            var p2 = "@p" + index++;
-            parameters[p2] = item.Author;
-            placeholders.Add(p2);
-            var p3 = "@p" + index++;
-            parameters[p3] = item.PublishYear;
-            placeholders.Add(p3);
-            var p4 = "@p" + index++;
-            parameters[p4] = item.Publisher;
-            placeholders.Add(p4);
-            var p5 = "@p" + index++;
-            parameters[p5] = item.BookPrice;
-            placeholders.Add(p5);
-            var p6 = "@p" + index++;
-            parameters[p6] = item.BookEdition;
-            placeholders.Add(p6);
-            var p7 = "@p" + index++;
-            parameters[p7] = item.BookAvailable;
-            placeholders.Add(p7);
-            var p8 = "@p" + index++;
-            parameters[p8] = item.CoverImage;
-            placeholders.Add(p8);
-            var p9 = "@p" + index++;
-            parameters[p9] = item.WeightKg;
-            placeholders.Add(p9);
-            var p10 = "@p" + index++;
-            parameters[p10] = item.ExternalId;
-            placeholders.Add(p10);
-            var p11 = "@p" + index++;
-            parameters[p11] = item.BookMetadata;
-            placeholders.Add(p11);
-            var p12 = "@p" + index++;
-            parameters[p12] = item.Tags;
-            placeholders.Add(p12);
-            var p13 = "@p" + index++;
-            parameters[p13] = item.LanguageCode;
-            placeholders.Add(p13);
-            var p14 = "@p" + index++;
-            parameters[p14] = item.SummaryXml;
-            placeholders.Add(p14);
+            if (item.Title == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p1 = "@p" + index++;
+                parameters[p1] = item.Title;
+                placeholders.Add(p1);
+            }
+            if (item.Author == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p2 = "@p" + index++;
+                parameters[p2] = item.Author;
+                placeholders.Add(p2);
+            }
+            if (item.PublishYear == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.PublishYear));
+            }
+            if (item.Publisher == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p4 = "@p" + index++;
+                parameters[p4] = item.Publisher;
+                placeholders.Add(p4);
+            }
+            if (item.BookPrice == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.BookPrice));
+            }
+            if (item.BookEdition == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.BookEdition));
+            }
+            if (item.BookAvailable == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteralInt(item.BookAvailable));
+            }
+            if (item.CoverImage == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p8 = "@p" + index++;
+                parameters[p8] = item.CoverImage;
+                placeholders.Add(p8);
+            }
+            if (item.WeightKg == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.WeightKg));
+            }
+            if (item.ExternalId == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p10 = "@p" + index++;
+                parameters[p10] = item.ExternalId;
+                placeholders.Add(p10);
+            }
+            if (item.BookMetadata == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p11 = "@p" + index++;
+                parameters[p11] = item.BookMetadata;
+                placeholders.Add(p11);
+            }
+            if (item.Tags == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p12 = "@p" + index++;
+                parameters[p12] = item.Tags;
+                placeholders.Add(p12);
+            }
+            if (item.LanguageCode == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p13 = "@p" + index++;
+                parameters[p13] = item.LanguageCode;
+                placeholders.Add(p13);
+            }
+            if (item.SummaryXml == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p14 = "@p" + index++;
+                parameters[p14] = item.SummaryXml;
+                placeholders.Add(p14);
+            }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
         }
@@ -254,7 +474,6 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             .Append($"({(skipPrimaryKey ? $"{e.Title}, {e.Author}, {e.PublishYear}, {e.Publisher}, {e.BookPrice}, {e.BookEdition}, {e.BookAvailable}, {e.CoverImage}, {e.WeightKg}, {e.ExternalId}, {e.BookMetadata}, {e.Tags}, {e.LanguageCode}, {e.SummaryXml}" : $"{e.BookId}, {e.Title}, {e.Author}, {e.PublishYear}, {e.Publisher}, {e.BookPrice}, {e.BookEdition}, {e.BookAvailable}, {e.CoverImage}, {e.WeightKg}, {e.ExternalId}, {e.BookMetadata}, {e.Tags}, {e.LanguageCode}, {e.SummaryXml}")})")
             .Append("VALUES " + string.Join(", ", tuples))
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
     }
 
@@ -267,64 +486,171 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
 
         var reload = options == OperationOptions.LoadRecord || options == OperationOptions.LoadAndSkip;
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
         for (var i = 0; i < rows.Count; i++)
         {
             var item = rows[i];
-            var p0 = "@p" + index++;
-            var p1 = "@p" + index++;
-            var p2 = "@p" + index++;
-            var p3 = "@p" + index++;
-            var p4 = "@p" + index++;
-            var p5 = "@p" + index++;
-            var p6 = "@p" + index++;
-            var p7 = "@p" + index++;
-            var p8 = "@p" + index++;
-            var p9 = "@p" + index++;
-            var p10 = "@p" + index++;
-            var p11 = "@p" + index++;
-            var p12 = "@p" + index++;
-            var p13 = "@p" + index++;
-            var p14 = "@p" + index++;
+            var parts = new List<string>();
 
-            parameters[p0] = item.BookId;
-            parameterTypes[p0] = typeof(int);
-            parameters[p1] = item.Title;
-            parameterTypes[p1] = typeof(string);
-            parameters[p2] = item.Author;
-            parameterTypes[p2] = typeof(string);
-            parameters[p3] = item.PublishYear;
-            parameterTypes[p3] = typeof(int);
-            parameters[p4] = item.Publisher;
-            parameterTypes[p4] = typeof(string);
-            parameters[p5] = item.BookPrice;
-            parameterTypes[p5] = typeof(decimal);
-            parameters[p6] = item.BookEdition;
-            parameterTypes[p6] = typeof(short);
-            parameters[p7] = item.BookAvailable;
-            parameterTypes[p7] = typeof(bool);
-            parameters[p8] = item.CoverImage;
-            parameterTypes[p8] = typeof(byte[]);
-            parameters[p9] = item.WeightKg;
-            parameterTypes[p9] = typeof(float);
-            parameters[p10] = item.ExternalId;
-            parameterTypes[p10] = typeof(string);
-            parameters[p11] = item.BookMetadata;
-            parameterTypes[p11] = typeof(string);
-            parameters[p12] = item.Tags;
-            parameterTypes[p12] = typeof(string);
-            parameters[p13] = item.LanguageCode;
-            parameterTypes[p13] = typeof(string);
-            parameters[p14] = item.SummaryXml;
-            parameterTypes[p14] = typeof(string);
-
-            if (i == 0)
-                tuples.Add($"SELECT {p0} AS book_id, {p1} AS title, {p2} AS author, {p3} AS publish_year, {p4} AS publisher, {p5} AS `Book Price`, {p6} AS `book-edition`, {p7} AS BookAvailable, {p8} AS cover_image, {p9} AS WEIGHT_KG, {p10} AS externalId, {p11} AS `Book Metadata`, {p12} AS tags, {p13} AS language_code, {p14} AS `Summary XML`");
+            parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            if (item.Title == null)
+            {
+                parts.Add("NULL");
+            }
             else
-                tuples.Add($"SELECT {p0}, {p1}, {p2}, {p3}, {p4}, {p5}, {p6}, {p7}, {p8}, {p9}, {p10}, {p11}, {p12}, {p13}, {p14}");
+            {
+                var p1 = "@p" + index++;
+                parameters[p1] = item.Title;
+                parts.Add(p1);
+            }
+            if (item.Author == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p2 = "@p" + index++;
+                parameters[p2] = item.Author;
+                parts.Add(p2);
+            }
+            if (item.PublishYear == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.PublishYear));
+            }
+            if (item.Publisher == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p4 = "@p" + index++;
+                parameters[p4] = item.Publisher;
+                parts.Add(p4);
+            }
+            if (item.BookPrice == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.BookPrice));
+            }
+            if (item.BookEdition == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.BookEdition));
+            }
+            if (item.BookAvailable == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteralInt(item.BookAvailable));
+            }
+            if (item.CoverImage == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p8 = "@p" + index++;
+                parameters[p8] = item.CoverImage;
+                parts.Add(p8);
+            }
+            if (item.WeightKg == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                parts.Add(SqlLiteral.ToLiteral(item.WeightKg));
+            }
+            if (item.ExternalId == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p10 = "@p" + index++;
+                parameters[p10] = item.ExternalId;
+                parts.Add(p10);
+            }
+            if (item.BookMetadata == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p11 = "@p" + index++;
+                parameters[p11] = item.BookMetadata;
+                parts.Add(p11);
+            }
+            if (item.Tags == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p12 = "@p" + index++;
+                parameters[p12] = item.Tags;
+                parts.Add(p12);
+            }
+            if (item.LanguageCode == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p13 = "@p" + index++;
+                parameters[p13] = item.LanguageCode;
+                parts.Add(p13);
+            }
+            if (item.SummaryXml == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p14 = "@p" + index++;
+                parameters[p14] = item.SummaryXml;
+                parts.Add(p14);
+            }
+
+            // The first select declares the column names, the rest list the values only.
+            if (i == 0)
+            {
+                var named = new List<string>();
+                named.Add(parts[0] + " AS " + "book_id");
+                named.Add(parts[1] + " AS " + "title");
+                named.Add(parts[2] + " AS " + "author");
+                named.Add(parts[3] + " AS " + "publish_year");
+                named.Add(parts[4] + " AS " + "publisher");
+                named.Add(parts[5] + " AS " + "`Book Price`");
+                named.Add(parts[6] + " AS " + "`book-edition`");
+                named.Add(parts[7] + " AS " + "BookAvailable");
+                named.Add(parts[8] + " AS " + "cover_image");
+                named.Add(parts[9] + " AS " + "WEIGHT_KG");
+                named.Add(parts[10] + " AS " + "externalId");
+                named.Add(parts[11] + " AS " + "`Book Metadata`");
+                named.Add(parts[12] + " AS " + "tags");
+                named.Add(parts[13] + " AS " + "language_code");
+                named.Add(parts[14] + " AS " + "`Summary XML`");
+                tuples.Add("SELECT " + string.Join(", ", named));
+            }
+            else
+            {
+                tuples.Add("SELECT " + string.Join(", ", parts));
+            }
         }
 
         var valuesClause = string.Join(" UNION ALL ", tuples);
@@ -344,9 +670,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             var reloadIndex = 1;
             foreach (var item in rows)
             {
-                var p = "@p" + reloadIndex++;
-                reloadParameters[p] = item.BookId;
-                reloadParts.Add(p);
+                reloadParts.Add(SqlLiteral.ToLiteral(item.BookId));
             }
 
             var loaded = await Context.BuildQuery<Books>((q, e) => q

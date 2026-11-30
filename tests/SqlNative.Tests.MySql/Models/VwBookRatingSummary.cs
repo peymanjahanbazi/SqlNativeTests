@@ -76,7 +76,6 @@ public partial class VwBookRatingSummaryRepository : TableRepositoryMySql<VwBook
         }
 
         var parameters = new Dictionary<string, object?>();
-        var parameterTypes = new Dictionary<string, Type>();
         var tuples = new List<string>();
         var index = 1;
 
@@ -84,18 +83,16 @@ public partial class VwBookRatingSummaryRepository : TableRepositoryMySql<VwBook
         {
             var placeholders = new List<string>();
 
-            var p0 = "@p" + index++;
-            parameters[p0] = item.BookId;
-            parameterTypes[p0] = typeof(int);
-            placeholders.Add(p0);
-            var p1 = "@p" + index++;
-            parameters[p1] = item.ReviewCount;
-            parameterTypes[p1] = typeof(long);
-            placeholders.Add(p1);
-            var p2 = "@p" + index++;
-            parameters[p2] = item.AverageRating;
-            parameterTypes[p2] = typeof(decimal);
-            placeholders.Add(p2);
+            placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
+            placeholders.Add(SqlLiteral.ToLiteral(item.ReviewCount));
+            if (item.AverageRating == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                placeholders.Add(SqlLiteral.ToLiteral(item.AverageRating));
+            }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
         }
@@ -106,7 +103,6 @@ public partial class VwBookRatingSummaryRepository : TableRepositoryMySql<VwBook
             .Append($"({(skipPrimaryKey ? $"{e.BookId}, {e.ReviewCount}, {e.AverageRating}" : $"{e.BookId}, {e.ReviewCount}, {e.AverageRating}")})")
             .Append("VALUES " + string.Join(", ", tuples))
             .AddParameters(parameters)
-            .AddParameterTypes(parameterTypes)
             ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
         return affected;
