@@ -95,7 +95,7 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
         var keys = new List<string>();
         foreach (var item in rows)
         {
-            keys.Add(SqlLiteral.ToLiteral(item.MemberId));
+            keys.Add(ToLiteral(item.MemberId));
         }
 
         return Context.BuildQuery<Members>((q, e) => q
@@ -125,7 +125,7 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
 
                 if (!skipPrimaryKey)
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.MemberId));
+                    values.Add(ToLiteral(item.MemberId));
                 }
 
                 if (item.FirstName == null)
@@ -154,7 +154,7 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.MembershipDate));
+                    values.Add(ToLiteral(item.MembershipDate));
                 }
                 if (item.Status == null)
                 {
@@ -172,7 +172,7 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.LoyaltyPoints));
+                    values.Add(ToLiteral(item.LoyaltyPoints));
                 }
                 if (item.Preferences == null)
                 {
@@ -213,7 +213,7 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
                     .AddParameters(insertParameters)
                     ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
-                var loaded = await SelectAsync(t => $"{t.MemberId} = {(skipPrimaryKey ? "LAST_INSERT_ID()" : SqlLiteral.ToLiteral(item.MemberId))}", null, ct).ConfigureAwait(false);
+                var loaded = await SelectAsync(t => $"{t.MemberId} = {(skipPrimaryKey ? "LAST_INSERT_ID()" : ToLiteral(item.MemberId))}", null, ct).ConfigureAwait(false);
                 if (loaded.Count > 0)
                 {
                     var source = loaded[0];
@@ -241,7 +241,7 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
             var placeholders = new List<string>();
             if (!skipPrimaryKey)
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
+                placeholders.Add(ToLiteral(item.MemberId));
             }
 
             if (item.FirstName == null)
@@ -270,7 +270,7 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MembershipDate));
+                placeholders.Add(ToLiteral(item.MembershipDate));
             }
             if (item.Status == null)
             {
@@ -288,7 +288,7 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.LoyaltyPoints));
+                placeholders.Add(ToLiteral(item.LoyaltyPoints));
             }
             if (item.Preferences == null)
             {
@@ -350,7 +350,7 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
             var item = rows[i];
             var parts = new List<string>();
 
-            parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+            parts.Add(ToLiteral(item.MemberId));
             if (item.FirstName == null)
             {
                 parts.Add("NULL");
@@ -377,7 +377,7 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.MembershipDate));
+                parts.Add(ToLiteral(item.MembershipDate));
             }
             if (item.Status == null)
             {
@@ -395,7 +395,7 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.LoyaltyPoints));
+                parts.Add(ToLiteral(item.LoyaltyPoints));
             }
             if (item.Preferences == null)
             {
@@ -466,7 +466,7 @@ public partial class MembersRepository : TableRepositoryMySql<MembersRow, Member
             var reloadIndex = 1;
             foreach (var item in rows)
             {
-                reloadParts.Add(SqlLiteral.ToLiteral(item.MemberId));
+                reloadParts.Add(ToLiteral(item.MemberId));
             }
 
             var loaded = await Context.BuildQuery<Members>((q, e) => q

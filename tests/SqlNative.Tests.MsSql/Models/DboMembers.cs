@@ -96,7 +96,7 @@ public partial class DboMembersRepository : TableRepositoryMsSql<DboMembersRow, 
         var keys = new List<string>();
         foreach (var item in rows)
         {
-            keys.Add(SqlLiteral.ToLiteral(item.MemberId));
+            keys.Add(ToLiteral(item.MemberId));
         }
 
         return Context.BuildQuery<DboMembers>((q, e) => q
@@ -126,7 +126,7 @@ public partial class DboMembersRepository : TableRepositoryMsSql<DboMembersRow, 
 
             if (!skipPrimaryKey)
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
+                placeholders.Add(ToLiteral(item.MemberId));
             }
             if (item.FirstName == null)
             {
@@ -154,7 +154,7 @@ public partial class DboMembersRepository : TableRepositoryMsSql<DboMembersRow, 
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MembershipDate));
+                placeholders.Add(ToLiteral(item.MembershipDate));
             }
             if (item.Status == null)
             {
@@ -172,7 +172,7 @@ public partial class DboMembersRepository : TableRepositoryMsSql<DboMembersRow, 
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.LoyaltyPoints));
+                placeholders.Add(ToLiteral(item.LoyaltyPoints));
             }
             if (item.Preferences == null)
             {
@@ -263,7 +263,7 @@ public partial class DboMembersRepository : TableRepositoryMsSql<DboMembersRow, 
             var item = rows[i];
             var parts = new List<string>();
 
-            parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+            parts.Add(ToLiteral(item.MemberId));
             if (item.FirstName == null)
             {
                 parts.Add("NULL");
@@ -290,7 +290,7 @@ public partial class DboMembersRepository : TableRepositoryMsSql<DboMembersRow, 
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.MembershipDate));
+                parts.Add(ToLiteral(item.MembershipDate));
             }
             if (item.Status == null)
             {
@@ -308,7 +308,7 @@ public partial class DboMembersRepository : TableRepositoryMsSql<DboMembersRow, 
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.LoyaltyPoints));
+                parts.Add(ToLiteral(item.LoyaltyPoints));
             }
             if (item.Preferences == null)
             {

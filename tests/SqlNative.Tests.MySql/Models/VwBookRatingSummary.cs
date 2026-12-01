@@ -83,15 +83,15 @@ public partial class VwBookRatingSummaryRepository : TableRepositoryMySql<VwBook
         {
             var placeholders = new List<string>();
 
-            placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
-            placeholders.Add(SqlLiteral.ToLiteral(item.ReviewCount));
+            placeholders.Add(ToLiteral(item.BookId));
+            placeholders.Add(ToLiteral(item.ReviewCount));
             if (item.AverageRating == null)
             {
                 placeholders.Add("NULL");
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.AverageRating));
+                placeholders.Add(ToLiteral(item.AverageRating));
             }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");

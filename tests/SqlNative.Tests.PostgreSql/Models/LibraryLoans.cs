@@ -96,7 +96,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
         var keys = new List<string>();
         foreach (var item in rows)
         {
-            keys.Add(SqlLiteral.ToLiteral(item.LoanId));
+            keys.Add(ToLiteral(item.LoanId));
         }
 
         return Context.BuildQuery<LibraryLoans>((q, e) => q
@@ -126,7 +126,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
 
             if (!skipPrimaryKey)
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.LoanId));
+                placeholders.Add(ToLiteral(item.LoanId));
             }
             if (item.BookId == null)
             {
@@ -134,7 +134,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
+                placeholders.Add(ToLiteral(item.BookId));
             }
             if (item.MemberId == null)
             {
@@ -142,7 +142,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
+                placeholders.Add(ToLiteral(item.MemberId));
             }
             if (item.LoanDate == null)
             {
@@ -150,7 +150,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.LoanDate));
+                placeholders.Add(ToLiteral(item.LoanDate));
             }
             if (item.DueDate == null)
             {
@@ -158,7 +158,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.DueDate));
+                placeholders.Add(ToLiteral(item.DueDate));
             }
             if (item.ReturnDate == null)
             {
@@ -166,7 +166,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+                placeholders.Add(ToLiteral(item.ReturnDate));
             }
             if (item.FineAmount == null)
             {
@@ -174,7 +174,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.FineAmount));
+                placeholders.Add(ToLiteral(item.FineAmount));
             }
             if (item.MaxDuration == null)
             {
@@ -182,7 +182,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MaxDuration));
+                placeholders.Add(ToLiteral(item.MaxDuration));
             }
             if (item.ReminderTime == null)
             {
@@ -190,7 +190,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.ReminderTime));
+                placeholders.Add(ToLiteral(item.ReminderTime));
             }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
@@ -251,14 +251,14 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             var item = rows[i];
             var parts = new List<string>();
 
-            parts.Add(SqlLiteral.ToLiteral(item.LoanId));
+            parts.Add(ToLiteral(item.LoanId));
             if (item.BookId == null)
             {
                 parts.Add("NULL::integer");
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.BookId));
+                parts.Add(ToLiteral(item.BookId));
             }
             if (item.MemberId == null)
             {
@@ -266,7 +266,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+                parts.Add(ToLiteral(item.MemberId));
             }
             if (item.LoanDate == null)
             {
@@ -274,7 +274,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.LoanDate));
+                parts.Add(ToLiteral(item.LoanDate));
             }
             if (item.DueDate == null)
             {
@@ -282,7 +282,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.DueDate));
+                parts.Add(ToLiteral(item.DueDate));
             }
             if (item.ReturnDate == null)
             {
@@ -290,7 +290,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+                parts.Add(ToLiteral(item.ReturnDate));
             }
             if (item.FineAmount == null)
             {
@@ -298,7 +298,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.FineAmount));
+                parts.Add(ToLiteral(item.FineAmount));
             }
             if (item.MaxDuration == null)
             {
@@ -306,7 +306,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.MaxDuration));
+                parts.Add(ToLiteral(item.MaxDuration));
             }
             if (item.ReminderTime == null)
             {
@@ -314,7 +314,7 @@ public partial class LibraryLoansRepository : TableRepositoryPostgres<LibraryLoa
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.ReminderTime));
+                parts.Add(ToLiteral(item.ReminderTime));
             }
 
             // The first select declares the column names, the rest list the values only.

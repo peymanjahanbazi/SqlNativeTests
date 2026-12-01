@@ -125,7 +125,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
         var keys = new List<string>();
         foreach (var item in rows)
         {
-            keys.Add(SqlLiteral.ToLiteral(item.BookId));
+            keys.Add(ToLiteral(item.BookId));
         }
 
         return Context.BuildQuery<Books>((q, e) => q
@@ -155,7 +155,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
 
                 if (!skipPrimaryKey)
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.BookId));
+                    values.Add(ToLiteral(item.BookId));
                 }
 
                 if (item.Title == null)
@@ -184,7 +184,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.PublishYear));
+                    values.Add(ToLiteral(item.PublishYear));
                 }
                 if (item.Publisher == null)
                 {
@@ -202,7 +202,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.BookPrice));
+                    values.Add(ToLiteral(item.BookPrice));
                 }
                 if (item.BookEdition == null)
                 {
@@ -210,7 +210,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.BookEdition));
+                    values.Add(ToLiteral(item.BookEdition));
                 }
                 if (item.BookAvailable == null)
                 {
@@ -218,7 +218,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteralInt(item.BookAvailable));
+                    values.Add(ToLiteral(item.BookAvailable));
                 }
                 if (item.CoverImage == null)
                 {
@@ -236,7 +236,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.WeightKg));
+                    values.Add(ToLiteral(item.WeightKg));
                 }
                 if (item.ExternalId == null)
                 {
@@ -297,7 +297,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
                     .AddParameters(insertParameters)
                     ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
-                var loaded = await SelectAsync(t => $"{t.BookId} = {(skipPrimaryKey ? "LAST_INSERT_ID()" : SqlLiteral.ToLiteral(item.BookId))}", null, ct).ConfigureAwait(false);
+                var loaded = await SelectAsync(t => $"{t.BookId} = {(skipPrimaryKey ? "LAST_INSERT_ID()" : ToLiteral(item.BookId))}", null, ct).ConfigureAwait(false);
                 if (loaded.Count > 0)
                 {
                     var source = loaded[0];
@@ -331,7 +331,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             var placeholders = new List<string>();
             if (!skipPrimaryKey)
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
+                placeholders.Add(ToLiteral(item.BookId));
             }
 
             if (item.Title == null)
@@ -360,7 +360,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.PublishYear));
+                placeholders.Add(ToLiteral(item.PublishYear));
             }
             if (item.Publisher == null)
             {
@@ -378,7 +378,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookPrice));
+                placeholders.Add(ToLiteral(item.BookPrice));
             }
             if (item.BookEdition == null)
             {
@@ -386,7 +386,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookEdition));
+                placeholders.Add(ToLiteral(item.BookEdition));
             }
             if (item.BookAvailable == null)
             {
@@ -394,7 +394,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteralInt(item.BookAvailable));
+                placeholders.Add(ToLiteral(item.BookAvailable));
             }
             if (item.CoverImage == null)
             {
@@ -412,7 +412,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.WeightKg));
+                placeholders.Add(ToLiteral(item.WeightKg));
             }
             if (item.ExternalId == null)
             {
@@ -494,7 +494,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             var item = rows[i];
             var parts = new List<string>();
 
-            parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            parts.Add(ToLiteral(item.BookId));
             if (item.Title == null)
             {
                 parts.Add("NULL");
@@ -521,7 +521,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.PublishYear));
+                parts.Add(ToLiteral(item.PublishYear));
             }
             if (item.Publisher == null)
             {
@@ -539,7 +539,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.BookPrice));
+                parts.Add(ToLiteral(item.BookPrice));
             }
             if (item.BookEdition == null)
             {
@@ -547,7 +547,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.BookEdition));
+                parts.Add(ToLiteral(item.BookEdition));
             }
             if (item.BookAvailable == null)
             {
@@ -555,7 +555,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteralInt(item.BookAvailable));
+                parts.Add(ToLiteral(item.BookAvailable));
             }
             if (item.CoverImage == null)
             {
@@ -573,7 +573,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.WeightKg));
+                parts.Add(ToLiteral(item.WeightKg));
             }
             if (item.ExternalId == null)
             {
@@ -670,7 +670,7 @@ public partial class BooksRepository : TableRepositoryMySql<BooksRow, Books>
             var reloadIndex = 1;
             foreach (var item in rows)
             {
-                reloadParts.Add(SqlLiteral.ToLiteral(item.BookId));
+                reloadParts.Add(ToLiteral(item.BookId));
             }
 
             var loaded = await Context.BuildQuery<Books>((q, e) => q

@@ -126,7 +126,7 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
         var keys = new List<string>();
         foreach (var item in rows)
         {
-            keys.Add(SqlLiteral.ToLiteral(item.BookId));
+            keys.Add(ToLiteral(item.BookId));
         }
 
         return Context.BuildQuery<PublicBooks>((q, e) => q
@@ -156,7 +156,7 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
 
             if (!skipPrimaryKey)
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
+                placeholders.Add(ToLiteral(item.BookId));
             }
             if (item.Title == null)
             {
@@ -184,7 +184,7 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.PublishYear));
+                placeholders.Add(ToLiteral(item.PublishYear));
             }
             if (item.Publisher == null)
             {
@@ -202,7 +202,7 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookPrice));
+                placeholders.Add(ToLiteral(item.BookPrice));
             }
             if (item.BookEdition == null)
             {
@@ -210,7 +210,7 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookEdition));
+                placeholders.Add(ToLiteral(item.BookEdition));
             }
             if (item.BookAvailable == null)
             {
@@ -218,7 +218,7 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteralBool(item.BookAvailable));
+                placeholders.Add(ToLiteral(item.BookAvailable));
             }
             if (item.CoverImage == null)
             {
@@ -236,9 +236,9 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.WeightKg));
+                placeholders.Add(ToLiteral(item.WeightKg));
             }
-            placeholders.Add(SqlLiteral.ToLiteral(item.ExternalId));
+            placeholders.Add(ToLiteral(item.ExternalId));
             if (item.BookMetadata == null)
             {
                 placeholders.Add("NULL::jsonb");
@@ -344,7 +344,7 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
             var item = rows[i];
             var parts = new List<string>();
 
-            parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            parts.Add(ToLiteral(item.BookId));
             if (item.Title == null)
             {
                 parts.Add("NULL::varchar");
@@ -371,7 +371,7 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.PublishYear));
+                parts.Add(ToLiteral(item.PublishYear));
             }
             if (item.Publisher == null)
             {
@@ -389,7 +389,7 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.BookPrice));
+                parts.Add(ToLiteral(item.BookPrice));
             }
             if (item.BookEdition == null)
             {
@@ -397,7 +397,7 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.BookEdition));
+                parts.Add(ToLiteral(item.BookEdition));
             }
             if (item.BookAvailable == null)
             {
@@ -405,7 +405,7 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteralBool(item.BookAvailable));
+                parts.Add(ToLiteral(item.BookAvailable));
             }
             if (item.CoverImage == null)
             {
@@ -423,9 +423,9 @@ public partial class PublicBooksRepository : TableRepositoryPostgres<PublicBooks
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.WeightKg));
+                parts.Add(ToLiteral(item.WeightKg));
             }
-            parts.Add(SqlLiteral.ToLiteral(item.ExternalId));
+            parts.Add(ToLiteral(item.ExternalId));
             if (item.BookMetadata == null)
             {
                 parts.Add("NULL::jsonb");

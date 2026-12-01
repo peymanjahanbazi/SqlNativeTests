@@ -127,8 +127,8 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
 
             if (!skipPrimaryKey)
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
+                placeholders.Add(ToLiteral(item.MemberId));
+                placeholders.Add(ToLiteral(item.BookId));
             }
             if (item.Rating == null)
             {
@@ -136,7 +136,7 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.Rating));
+                placeholders.Add(ToLiteral(item.Rating));
             }
             if (item.Comment == null)
             {
@@ -154,7 +154,7 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+                placeholders.Add(ToLiteral(item.CreatedAt));
             }
             if (item.UpdatedAt == null)
             {
@@ -162,7 +162,7 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.UpdatedAt));
+                placeholders.Add(ToLiteral(item.UpdatedAt));
             }
             if (item.HelpfulFlags == null)
             {
@@ -170,7 +170,7 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.HelpfulFlags));
+                placeholders.Add(ToLiteral(item.HelpfulFlags));
             }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
@@ -193,8 +193,8 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
             {
                 var conditions = new List<string>();
                 var conditionIndex = 0;
-                conditions.Add("member_id" + " = " + SqlLiteral.ToLiteral(item.MemberId));
-                conditions.Add("book_id" + " = " + SqlLiteral.ToLiteral(item.BookId));
+                conditions.Add("member_id" + " = " + ToLiteral(item.MemberId));
+                conditions.Add("book_id" + " = " + ToLiteral(item.BookId));
                 reloadIndex += conditionIndex;
                 reloadParts.Add("(" + string.Join(" AND ", conditions) + ")");
             }
@@ -247,15 +247,15 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
             var item = rows[i];
             var parts = new List<string>();
 
-            parts.Add(SqlLiteral.ToLiteral(item.MemberId));
-            parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            parts.Add(ToLiteral(item.MemberId));
+            parts.Add(ToLiteral(item.BookId));
             if (item.Rating == null)
             {
                 parts.Add("NULL");
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.Rating));
+                parts.Add(ToLiteral(item.Rating));
             }
             if (item.Comment == null)
             {
@@ -273,7 +273,7 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+                parts.Add(ToLiteral(item.CreatedAt));
             }
             if (item.UpdatedAt == null)
             {
@@ -281,7 +281,7 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.UpdatedAt));
+                parts.Add(ToLiteral(item.UpdatedAt));
             }
             if (item.HelpfulFlags == null)
             {
@@ -289,7 +289,7 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.HelpfulFlags));
+                parts.Add(ToLiteral(item.HelpfulFlags));
             }
 
             // The first select declares the column names, the rest list the values only.
@@ -330,8 +330,8 @@ public partial class ReviewsRepository : TableRepositoryMySql<ReviewsRow, Review
             {
                 var conditions = new List<string>();
                 var conditionIndex = 0;
-                conditions.Add("member_id" + " = " + SqlLiteral.ToLiteral(item.MemberId));
-                conditions.Add("book_id" + " = " + SqlLiteral.ToLiteral(item.BookId));
+                conditions.Add("member_id" + " = " + ToLiteral(item.MemberId));
+                conditions.Add("book_id" + " = " + ToLiteral(item.BookId));
                 reloadIndex += conditionIndex;
                 reloadParts.Add("(" + string.Join(" AND ", conditions) + ")");
             }

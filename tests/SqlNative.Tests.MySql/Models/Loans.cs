@@ -95,7 +95,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
         var keys = new List<string>();
         foreach (var item in rows)
         {
-            keys.Add(SqlLiteral.ToLiteral(item.LoanId));
+            keys.Add(ToLiteral(item.LoanId));
         }
 
         return Context.BuildQuery<Loans>((q, e) => q
@@ -125,7 +125,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
 
                 if (!skipPrimaryKey)
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.LoanId));
+                    values.Add(ToLiteral(item.LoanId));
                 }
 
                 if (item.BookId == null)
@@ -134,7 +134,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.BookId));
+                    values.Add(ToLiteral(item.BookId));
                 }
                 if (item.MemberId == null)
                 {
@@ -142,7 +142,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.MemberId));
+                    values.Add(ToLiteral(item.MemberId));
                 }
                 if (item.LoanDate == null)
                 {
@@ -150,7 +150,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.LoanDate));
+                    values.Add(ToLiteral(item.LoanDate));
                 }
                 if (item.DueDate == null)
                 {
@@ -158,7 +158,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.DueDate));
+                    values.Add(ToLiteral(item.DueDate));
                 }
                 if (item.ReturnDate == null)
                 {
@@ -166,7 +166,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+                    values.Add(ToLiteral(item.ReturnDate));
                 }
                 if (item.FineAmount == null)
                 {
@@ -174,7 +174,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.FineAmount));
+                    values.Add(ToLiteral(item.FineAmount));
                 }
                 if (item.MaxDuration == null)
                 {
@@ -182,7 +182,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.MaxDuration));
+                    values.Add(ToLiteral(item.MaxDuration));
                 }
                 if (item.ReminderTime == null)
                 {
@@ -190,7 +190,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
                 }
                 else
                 {
-                    values.Add(SqlLiteral.ToLiteral(item.ReminderTime));
+                    values.Add(ToLiteral(item.ReminderTime));
                 }
 
                 await Context.BuildQuery<Loans>((q, e) => q
@@ -201,7 +201,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
                     .AddParameters(insertParameters)
                     ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
-                var loaded = await SelectAsync(t => $"{t.LoanId} = {(skipPrimaryKey ? "LAST_INSERT_ID()" : SqlLiteral.ToLiteral(item.LoanId))}", null, ct).ConfigureAwait(false);
+                var loaded = await SelectAsync(t => $"{t.LoanId} = {(skipPrimaryKey ? "LAST_INSERT_ID()" : ToLiteral(item.LoanId))}", null, ct).ConfigureAwait(false);
                 if (loaded.Count > 0)
                 {
                     var source = loaded[0];
@@ -229,7 +229,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             var placeholders = new List<string>();
             if (!skipPrimaryKey)
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.LoanId));
+                placeholders.Add(ToLiteral(item.LoanId));
             }
 
             if (item.BookId == null)
@@ -238,7 +238,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
+                placeholders.Add(ToLiteral(item.BookId));
             }
             if (item.MemberId == null)
             {
@@ -246,7 +246,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
+                placeholders.Add(ToLiteral(item.MemberId));
             }
             if (item.LoanDate == null)
             {
@@ -254,7 +254,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.LoanDate));
+                placeholders.Add(ToLiteral(item.LoanDate));
             }
             if (item.DueDate == null)
             {
@@ -262,7 +262,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.DueDate));
+                placeholders.Add(ToLiteral(item.DueDate));
             }
             if (item.ReturnDate == null)
             {
@@ -270,7 +270,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+                placeholders.Add(ToLiteral(item.ReturnDate));
             }
             if (item.FineAmount == null)
             {
@@ -278,7 +278,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.FineAmount));
+                placeholders.Add(ToLiteral(item.FineAmount));
             }
             if (item.MaxDuration == null)
             {
@@ -286,7 +286,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MaxDuration));
+                placeholders.Add(ToLiteral(item.MaxDuration));
             }
             if (item.ReminderTime == null)
             {
@@ -294,7 +294,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.ReminderTime));
+                placeholders.Add(ToLiteral(item.ReminderTime));
             }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
@@ -326,14 +326,14 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             var item = rows[i];
             var parts = new List<string>();
 
-            parts.Add(SqlLiteral.ToLiteral(item.LoanId));
+            parts.Add(ToLiteral(item.LoanId));
             if (item.BookId == null)
             {
                 parts.Add("NULL");
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.BookId));
+                parts.Add(ToLiteral(item.BookId));
             }
             if (item.MemberId == null)
             {
@@ -341,7 +341,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+                parts.Add(ToLiteral(item.MemberId));
             }
             if (item.LoanDate == null)
             {
@@ -349,7 +349,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.LoanDate));
+                parts.Add(ToLiteral(item.LoanDate));
             }
             if (item.DueDate == null)
             {
@@ -357,7 +357,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.DueDate));
+                parts.Add(ToLiteral(item.DueDate));
             }
             if (item.ReturnDate == null)
             {
@@ -365,7 +365,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+                parts.Add(ToLiteral(item.ReturnDate));
             }
             if (item.FineAmount == null)
             {
@@ -373,7 +373,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.FineAmount));
+                parts.Add(ToLiteral(item.FineAmount));
             }
             if (item.MaxDuration == null)
             {
@@ -381,7 +381,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.MaxDuration));
+                parts.Add(ToLiteral(item.MaxDuration));
             }
             if (item.ReminderTime == null)
             {
@@ -389,7 +389,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.ReminderTime));
+                parts.Add(ToLiteral(item.ReminderTime));
             }
 
             // The first select declares the column names, the rest list the values only.
@@ -430,7 +430,7 @@ public partial class LoansRepository : TableRepositoryMySql<LoansRow, Loans>
             var reloadIndex = 1;
             foreach (var item in rows)
             {
-                reloadParts.Add(SqlLiteral.ToLiteral(item.LoanId));
+                reloadParts.Add(ToLiteral(item.LoanId));
             }
 
             var loaded = await Context.BuildQuery<Loans>((q, e) => q

@@ -128,8 +128,8 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
 
             if (!skipPrimaryKey)
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
+                placeholders.Add(ToLiteral(item.MemberId));
+                placeholders.Add(ToLiteral(item.BookId));
             }
             if (item.Rating == null)
             {
@@ -137,7 +137,7 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.Rating));
+                placeholders.Add(ToLiteral(item.Rating));
             }
             if (item.Comment == null)
             {
@@ -155,7 +155,7 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+                placeholders.Add(ToLiteral(item.CreatedAt));
             }
             if (item.UpdatedAt == null)
             {
@@ -163,7 +163,7 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.UpdatedAt));
+                placeholders.Add(ToLiteral(item.UpdatedAt));
             }
             if (item.HelpfulFlags == null)
             {
@@ -232,15 +232,15 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
             var item = rows[i];
             var parts = new List<string>();
 
-            parts.Add(SqlLiteral.ToLiteral(item.MemberId));
-            parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            parts.Add(ToLiteral(item.MemberId));
+            parts.Add(ToLiteral(item.BookId));
             if (item.Rating == null)
             {
                 parts.Add("NULL::integer");
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.Rating));
+                parts.Add(ToLiteral(item.Rating));
             }
             if (item.Comment == null)
             {
@@ -258,7 +258,7 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+                parts.Add(ToLiteral(item.CreatedAt));
             }
             if (item.UpdatedAt == null)
             {
@@ -266,7 +266,7 @@ public partial class PublicReviewsRepository : TableRepositoryPostgres<PublicRev
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.UpdatedAt));
+                parts.Add(ToLiteral(item.UpdatedAt));
             }
             if (item.HelpfulFlags == null)
             {
