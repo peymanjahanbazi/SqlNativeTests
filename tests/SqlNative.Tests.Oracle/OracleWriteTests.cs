@@ -1,6 +1,5 @@
 using FluentAssertions;
 using SqlNative.Tests.Oracle.Models;
-using SqlNative.Tests.Shared;
 using Xunit;
 
 namespace SqlNative.Tests.Oracle;
@@ -34,7 +33,7 @@ public class OracleWriteTests : IClassFixture<OracleFixture>
             Publisher = "Prentice Hall",
             BookPrice = 44.99m,
             BookEdition = 1,
-            BookAvailable = true,
+            BookAvailable = 1,
             LanguageCode = "en",
         };
 
@@ -42,7 +41,7 @@ public class OracleWriteTests : IClassFixture<OracleFixture>
         {
             await ctx.Books.InsertAsync(row, OperationOptions.None);
 
-            var stored = ctx.Books.Select(b => $"{b.BookId} = @id", new { id = row.BookId });
+            var stored = ctx.Books.Select(b => $"{b.BookId} = :id", new { id = row.BookId });
             stored.Should().HaveCount(1);
             stored[0].Title.Should().Be("Working Effectively with Legacy Code");
         }
@@ -51,7 +50,7 @@ public class OracleWriteTests : IClassFixture<OracleFixture>
             await ctx.Books.DeleteAsync(row);
         }
 
-        ctx.Books.Select(b => $"{b.BookId} = @id", new { id = row.BookId }).Should().BeEmpty();
+        ctx.Books.Select(b => $"{b.BookId} = :id", new { id = row.BookId }).Should().BeEmpty();
     }
 
     [Fact]
@@ -76,7 +75,7 @@ public class OracleWriteTests : IClassFixture<OracleFixture>
             row.LoyaltyPoints = 99;
             await ctx.Members.UpdateAsync(row);
 
-            var stored = ctx.Members.Select(m => $"{m.MemberId} = @id", new { id = row.MemberId });
+            var stored = ctx.Members.Select(m => $"{m.MemberId} = :id", new { id = row.MemberId });
             stored.Should().HaveCount(1);
             stored[0].FirstName.Should().Be("Updated");
             stored[0].LoyaltyPoints.Should().Be(99);
@@ -104,7 +103,7 @@ public class OracleWriteTests : IClassFixture<OracleFixture>
             var affected = await ctx.Members.InsertAsync(rows, OperationOptions.None);
 
             affected.Should().Be(3);
-            ctx.Members.Select(m => $"{m.MemberId} > @id", new { id = 9100 }).Should().HaveCount(3);
+            ctx.Members.Select(m => $"{m.MemberId} > :id", new { id = 9100 }).Should().HaveCount(3);
         }
         finally
         {
@@ -130,7 +129,7 @@ public class OracleWriteTests : IClassFixture<OracleFixture>
             var deleted = await ctx.Members.DeleteAsync(m => $"{m.MemberId} > 9200");
 
             deleted.Should().Be(2);
-            ctx.Members.Select(m => $"{m.MemberId} > @id", new { id = 9200 }).Should().BeEmpty();
+            ctx.Members.Select(m => $"{m.MemberId} > :id", new { id = 9200 }).Should().BeEmpty();
         }
         finally
         {

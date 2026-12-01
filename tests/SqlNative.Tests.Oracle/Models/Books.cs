@@ -41,8 +41,8 @@ public partial class Books : OracleTableStructure
         CoverImage = new OracleColumn("COVER_IMAGE", false, "BLOB", typeof(byte[]), 0, this);
         WeightKg = new OracleColumn("WEIGHT_KG", false, "BINARY_FLOAT", typeof(float), 0, this);
         Externalid = new OracleColumn("EXTERNALID", false, "VARCHAR2", typeof(string), 36, this);
-        BookMetadata = new OracleColumn("Book Metadata", true, "NCLOB", typeof(OracleClob), 0, this);
-        Tags = new OracleColumn("TAGS", false, "NCLOB", typeof(OracleClob), 0, this);
+        BookMetadata = new OracleColumn("Book Metadata", true, "NCLOB", typeof(string), 0, this);
+        Tags = new OracleColumn("TAGS", false, "NCLOB", typeof(string), 0, this);
         LanguageCode = new OracleColumn("LANGUAGE_CODE", false, "CHAR", typeof(string), 2, this);
         SummaryXml = new OracleColumn("Summary XML", true, "XMLTYPE", typeof(string), 0, this);
     }
@@ -61,8 +61,8 @@ public partial class BooksRow : TableRow
     public byte[]? CoverImage { get; set; } = null!;
     public float? WeightKg { get; set; }
     public string? Externalid { get; set; } = null!;
-    public OracleClob BookMetadata { get; set; }
-    public OracleClob Tags { get; set; }
+    public string? BookMetadata { get; set; } = null!;
+    public string? Tags { get; set; } = null!;
     public string? LanguageCode { get; set; } = null!;
     public string? SummaryXml { get; set; } = null!;
 
@@ -98,8 +98,8 @@ public partial class BooksRow : TableRow
         if (orders[8] != -1 && !reader.IsDBNull(orders[8])) CoverImage = (byte[])reader.GetValue(orders[8]);
         if (orders[9] != -1 && !reader.IsDBNull(orders[9])) WeightKg = Convert.ToSingle(reader.GetValue(orders[9]));
         if (orders[10] != -1 && !reader.IsDBNull(orders[10])) Externalid = reader.GetString(orders[10]);
-        if (orders[11] != -1 && !reader.IsDBNull(orders[11])) BookMetadata = (OracleClob)reader.GetValue(orders[11]);
-        if (orders[12] != -1 && !reader.IsDBNull(orders[12])) Tags = (OracleClob)reader.GetValue(orders[12]);
+        if (orders[11] != -1 && !reader.IsDBNull(orders[11])) BookMetadata = reader.GetString(orders[11]);
+        if (orders[12] != -1 && !reader.IsDBNull(orders[12])) Tags = reader.GetString(orders[12]);
         if (orders[13] != -1 && !reader.IsDBNull(orders[13])) LanguageCode = reader.GetString(orders[13]);
         if (orders[14] != -1 && !reader.IsDBNull(orders[14])) SummaryXml = reader.GetString(orders[14]);
     }
@@ -126,7 +126,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
         var keys = new List<string>();
         foreach (var item in rows)
         {
-            keys.Add(SqlLiteral.ToLiteral(item.BookId));
+            keys.Add(ToLiteral(item.BookId));
         }
 
         return Context.BuildQuery<Books>((q, e) => q
@@ -156,7 +156,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
 
             if (!skipPrimaryKey)
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
+                placeholders.Add(ToLiteral(item.BookId));
             }
             if (item.Title == null)
             {
@@ -184,7 +184,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.PublishYear));
+                placeholders.Add(ToLiteral(item.PublishYear));
             }
             if (item.Publisher == null)
             {
@@ -202,7 +202,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookPrice));
+                placeholders.Add(ToLiteral(item.BookPrice));
             }
             if (item.BookEdition == null)
             {
@@ -210,7 +210,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookEdition));
+                placeholders.Add(ToLiteral(item.BookEdition));
             }
             if (item.BookAvailable == null)
             {
@@ -218,7 +218,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookAvailable));
+                placeholders.Add(ToLiteral(item.BookAvailable));
             }
             if (item.CoverImage == null)
             {
@@ -236,7 +236,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.WeightKg));
+                placeholders.Add(ToLiteral(item.WeightKg));
             }
             if (item.Externalid == null)
             {
@@ -248,12 +248,26 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
                 parameters[p10] = item.Externalid;
                 placeholders.Add(p10);
             }
-            var p11 = ":p" + index++;
-            parameters[p11] = item.BookMetadata;
-            placeholders.Add(p11);
-            var p12 = ":p" + index++;
-            parameters[p12] = item.Tags;
-            placeholders.Add(p12);
+            if (item.BookMetadata == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p11 = ":p" + index++;
+                parameters[p11] = item.BookMetadata;
+                placeholders.Add(p11);
+            }
+            if (item.Tags == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p12 = ":p" + index++;
+                parameters[p12] = item.Tags;
+                placeholders.Add(p12);
+            }
             if (item.LanguageCode == null)
             {
                 placeholders.Add("NULL");
@@ -293,7 +307,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
             var reloadIndex = 1;
             foreach (var item in rows)
             {
-                reloadParts.Add(SqlLiteral.ToLiteral(item.BookId));
+                reloadParts.Add(ToLiteral(item.BookId));
             }
 
             var loaded = await Context.BuildQuery<Books>((q, e) => q
@@ -352,7 +366,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
             var item = rows[i];
             var parts = new List<string>();
 
-            parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            parts.Add(ToLiteral(item.BookId));
             if (item.Title == null)
             {
                 parts.Add("NULL");
@@ -379,7 +393,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.PublishYear));
+                parts.Add(ToLiteral(item.PublishYear));
             }
             if (item.Publisher == null)
             {
@@ -397,7 +411,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.BookPrice));
+                parts.Add(ToLiteral(item.BookPrice));
             }
             if (item.BookEdition == null)
             {
@@ -405,7 +419,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.BookEdition));
+                parts.Add(ToLiteral(item.BookEdition));
             }
             if (item.BookAvailable == null)
             {
@@ -413,7 +427,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.BookAvailable));
+                parts.Add(ToLiteral(item.BookAvailable));
             }
             if (item.CoverImage == null)
             {
@@ -431,7 +445,7 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.WeightKg));
+                parts.Add(ToLiteral(item.WeightKg));
             }
             if (item.Externalid == null)
             {
@@ -443,12 +457,26 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
                 parameters[p10] = item.Externalid;
                 parts.Add(p10);
             }
-            var p11 = ":p" + index++;
-            parameters[p11] = item.BookMetadata;
-            parts.Add(p11);
-            var p12 = ":p" + index++;
-            parameters[p12] = item.Tags;
-            parts.Add(p12);
+            if (item.BookMetadata == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p11 = ":p" + index++;
+                parameters[p11] = item.BookMetadata;
+                parts.Add(p11);
+            }
+            if (item.Tags == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p12 = ":p" + index++;
+                parameters[p12] = item.Tags;
+                parts.Add(p12);
+            }
             if (item.LanguageCode == null)
             {
                 parts.Add("NULL");
@@ -489,50 +517,73 @@ public partial class BooksRepository : TableRepositoryOracle<BooksRow, Books>
                 named.Add(parts[12] + " AS " + "TAGS");
                 named.Add(parts[13] + " AS " + "LANGUAGE_CODE");
                 named.Add(parts[14] + " AS " + "\"Summary XML\"");
-                selects.Add("SELECT " + string.Join(", ", named));
+                selects.Add("SELECT " + string.Join(", ", named) + " FROM dual");
             }
             else
             {
-                selects.Add("SELECT " + string.Join(", ", parts));
+                selects.Add("SELECT " + string.Join(", ", parts) + " FROM dual");
             }
         }
 
-        var source = string.Join(" UNION ALL ", selects);
+        var sourceRows = string.Join(" UNION ALL ", selects);
 
-        var query = Context.BuildQuery<Books>((q, e) => q
-            .Append($"UPDATE {e}")
-            .Append($"JOIN ({source}) t2 ON {e.BookId} = t2.BOOK_ID")
-            .Append($"SET {e.Title} = t2.TITLE, {e.Author} = t2.AUTHOR, {e.PublishYear} = t2.PUBLISH_YEAR, {e.Publisher} = t2.PUBLISHER, {e.BookPrice} = t2.\"Book Price\", {e.BookEdition} = t2.\"book-edition\", {e.BookAvailable} = t2.\"BookAvailable\", {e.CoverImage} = t2.COVER_IMAGE, {e.WeightKg} = t2.WEIGHT_KG, {e.Externalid} = t2.EXTERNALID, {e.BookMetadata} = t2.\"Book Metadata\", {e.Tags} = t2.TAGS, {e.LanguageCode} = t2.LANGUAGE_CODE, {e.SummaryXml} = t2.\"Summary XML\"")
+        var affected = await Context.BuildQuery<Books>((q, e) => q
+            .Append($"MERGE INTO {e}")
+            .Append($"USING (" + sourceRows + ") t2")
+            .Append($"ON ({e.BookId} = t2.BOOK_ID)")
+            .Append("WHEN MATCHED THEN")
+            .Append($"UPDATE SET {e.Title} = t2.TITLE, {e.Author} = t2.AUTHOR, {e.PublishYear} = t2.PUBLISH_YEAR, {e.Publisher} = t2.PUBLISHER, {e.BookPrice} = t2.\"Book Price\", {e.BookEdition} = t2.\"book-edition\", {e.BookAvailable} = t2.\"BookAvailable\", {e.CoverImage} = t2.COVER_IMAGE, {e.WeightKg} = t2.WEIGHT_KG, {e.Externalid} = t2.EXTERNALID, {e.BookMetadata} = t2.\"Book Metadata\", {e.Tags} = t2.TAGS, {e.LanguageCode} = t2.LANGUAGE_CODE, {e.SummaryXml} = t2.\"Summary XML\"")
             .AddParameters(parameters)
-            );
+            ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
-        if (reload)
+        if (!reload)
         {
-            var loaded = await query.Append(" RETURNING *").ExecuteAsync<BooksRow>(ct).ConfigureAwait(false);
-            for (var i = 0; i < rows.Count && i < loaded.Count; i++)
-            {
-                var source2 = loaded[i];
-                var item = rows[i];
-            item.BookId = source2.BookId;
-            item.Title = source2.Title;
-            item.Author = source2.Author;
-            item.PublishYear = source2.PublishYear;
-            item.Publisher = source2.Publisher;
-            item.BookPrice = source2.BookPrice;
-            item.BookEdition = source2.BookEdition;
-            item.BookAvailable = source2.BookAvailable;
-            item.CoverImage = source2.CoverImage;
-            item.WeightKg = source2.WeightKg;
-            item.Externalid = source2.Externalid;
-            item.BookMetadata = source2.BookMetadata;
-            item.Tags = source2.Tags;
-            item.LanguageCode = source2.LanguageCode;
-            item.SummaryXml = source2.SummaryXml;
-            }
-            return loaded.Count;
+            return affected;
         }
 
-        return await query.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+        var reloadParameters = new Dictionary<string, object?>();
+        var reloadParts = new List<string>();
+        foreach (var item in rows)
+        {
+                reloadParts.Add(ToLiteral(item.BookId));
+        }
+
+        var loaded = await Context.BuildQuery<Books>((q, e) => q
+            .Append($"SELECT {e.Star}")
+            .Append($"FROM {e}")
+            .Append($"WHERE {e.BookId} IN (" + string.Join(", ", reloadParts) + ")")
+            .AddParameters(reloadParameters)
+        ).ExecuteAsync<BooksRow>(ct).ConfigureAwait(false);
+
+        var byKey = new Dictionary<decimal, BooksRow>(rows.Count);
+        foreach (var src in loaded)
+        {
+            byKey[src.BookId] = src;
+        }
+
+        foreach (var item in rows)
+        {
+            if (byKey.TryGetValue(item.BookId, out var source))
+            {
+            item.BookId = source.BookId;
+            item.Title = source.Title;
+            item.Author = source.Author;
+            item.PublishYear = source.PublishYear;
+            item.Publisher = source.Publisher;
+            item.BookPrice = source.BookPrice;
+            item.BookEdition = source.BookEdition;
+            item.BookAvailable = source.BookAvailable;
+            item.CoverImage = source.CoverImage;
+            item.WeightKg = source.WeightKg;
+            item.Externalid = source.Externalid;
+            item.BookMetadata = source.BookMetadata;
+            item.Tags = source.Tags;
+            item.LanguageCode = source.LanguageCode;
+            item.SummaryXml = source.SummaryXml;
+            }
+        }
+
+        return affected;
     }
 
     protected override bool IsPrimaryKeySet(BooksRow item)

@@ -30,7 +30,7 @@ public partial class Members : OracleTableStructure
         MembershipDate = new OracleColumn("MEMBERSHIP_DATE", false, "DATE", typeof(DateTime), 0, this);
         Status = new OracleColumn("STATUS", false, "VARCHAR2", typeof(string), 20, this);
         LoyaltyPoints = new OracleColumn("LoyaltyPoints", true, "NUMBER", typeof(decimal), 0, this);
-        Preferences = new OracleColumn("PREFERENCES", false, "NCLOB", typeof(OracleClob), 0, this);
+        Preferences = new OracleColumn("PREFERENCES", false, "NCLOB", typeof(string), 0, this);
         LastLoginIp = new OracleColumn("last-login-ip", true, "VARCHAR2", typeof(string), 45, this);
         HomeLocation = new OracleColumn("Home Location", true, "VARCHAR2", typeof(string), 50, this);
     }
@@ -44,7 +44,7 @@ public partial class MembersRow : TableRow
     public DateTime? MembershipDate { get; set; }
     public string? Status { get; set; } = null!;
     public decimal? LoyaltyPoints { get; set; }
-    public OracleClob Preferences { get; set; }
+    public string? Preferences { get; set; } = null!;
     public string? LastLoginIp { get; set; } = null!;
     public string? HomeLocation { get; set; } = null!;
 
@@ -69,7 +69,7 @@ public partial class MembersRow : TableRow
         if (orders[3] != -1 && !reader.IsDBNull(orders[3])) MembershipDate = Convert.ToDateTime(reader.GetValue(orders[3]));
         if (orders[4] != -1 && !reader.IsDBNull(orders[4])) Status = reader.GetString(orders[4]);
         if (orders[5] != -1 && !reader.IsDBNull(orders[5])) LoyaltyPoints = Convert.ToDecimal(reader.GetValue(orders[5]));
-        if (orders[6] != -1 && !reader.IsDBNull(orders[6])) Preferences = (OracleClob)reader.GetValue(orders[6]);
+        if (orders[6] != -1 && !reader.IsDBNull(orders[6])) Preferences = reader.GetString(orders[6]);
         if (orders[7] != -1 && !reader.IsDBNull(orders[7])) LastLoginIp = reader.GetString(orders[7]);
         if (orders[8] != -1 && !reader.IsDBNull(orders[8])) HomeLocation = reader.GetString(orders[8]);
     }
@@ -96,7 +96,7 @@ public partial class MembersRepository : TableRepositoryOracle<MembersRow, Membe
         var keys = new List<string>();
         foreach (var item in rows)
         {
-            keys.Add(SqlLiteral.ToLiteral(item.MemberId));
+            keys.Add(ToLiteral(item.MemberId));
         }
 
         return Context.BuildQuery<Members>((q, e) => q
@@ -126,7 +126,7 @@ public partial class MembersRepository : TableRepositoryOracle<MembersRow, Membe
 
             if (!skipPrimaryKey)
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
+                placeholders.Add(ToLiteral(item.MemberId));
             }
             if (item.FirstName == null)
             {
@@ -154,7 +154,7 @@ public partial class MembersRepository : TableRepositoryOracle<MembersRow, Membe
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MembershipDate));
+                placeholders.Add(ToLiteral(item.MembershipDate));
             }
             if (item.Status == null)
             {
@@ -172,11 +172,18 @@ public partial class MembersRepository : TableRepositoryOracle<MembersRow, Membe
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.LoyaltyPoints));
+                placeholders.Add(ToLiteral(item.LoyaltyPoints));
             }
-            var p6 = ":p" + index++;
-            parameters[p6] = item.Preferences;
-            placeholders.Add(p6);
+            if (item.Preferences == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p6 = ":p" + index++;
+                parameters[p6] = item.Preferences;
+                placeholders.Add(p6);
+            }
             if (item.LastLoginIp == null)
             {
                 placeholders.Add("NULL");
@@ -216,7 +223,7 @@ public partial class MembersRepository : TableRepositoryOracle<MembersRow, Membe
             var reloadIndex = 1;
             foreach (var item in rows)
             {
-                reloadParts.Add(SqlLiteral.ToLiteral(item.MemberId));
+                reloadParts.Add(ToLiteral(item.MemberId));
             }
 
             var loaded = await Context.BuildQuery<Members>((q, e) => q
@@ -269,7 +276,7 @@ public partial class MembersRepository : TableRepositoryOracle<MembersRow, Membe
             var item = rows[i];
             var parts = new List<string>();
 
-            parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+            parts.Add(ToLiteral(item.MemberId));
             if (item.FirstName == null)
             {
                 parts.Add("NULL");
@@ -296,7 +303,7 @@ public partial class MembersRepository : TableRepositoryOracle<MembersRow, Membe
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.MembershipDate));
+                parts.Add(ToLiteral(item.MembershipDate));
             }
             if (item.Status == null)
             {
@@ -314,11 +321,18 @@ public partial class MembersRepository : TableRepositoryOracle<MembersRow, Membe
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.LoyaltyPoints));
+                parts.Add(ToLiteral(item.LoyaltyPoints));
             }
-            var p6 = ":p" + index++;
-            parameters[p6] = item.Preferences;
-            parts.Add(p6);
+            if (item.Preferences == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p6 = ":p" + index++;
+                parameters[p6] = item.Preferences;
+                parts.Add(p6);
+            }
             if (item.LastLoginIp == null)
             {
                 parts.Add("NULL");
@@ -353,44 +367,67 @@ public partial class MembersRepository : TableRepositoryOracle<MembersRow, Membe
                 named.Add(parts[6] + " AS " + "PREFERENCES");
                 named.Add(parts[7] + " AS " + "\"last-login-ip\"");
                 named.Add(parts[8] + " AS " + "\"Home Location\"");
-                selects.Add("SELECT " + string.Join(", ", named));
+                selects.Add("SELECT " + string.Join(", ", named) + " FROM dual");
             }
             else
             {
-                selects.Add("SELECT " + string.Join(", ", parts));
+                selects.Add("SELECT " + string.Join(", ", parts) + " FROM dual");
             }
         }
 
-        var source = string.Join(" UNION ALL ", selects);
+        var sourceRows = string.Join(" UNION ALL ", selects);
 
-        var query = Context.BuildQuery<Members>((q, e) => q
-            .Append($"UPDATE {e}")
-            .Append($"JOIN ({source}) t2 ON {e.MemberId} = t2.MEMBER_ID")
-            .Append($"SET {e.FirstName} = t2.FIRST_NAME, {e.LastName} = t2.LAST_NAME, {e.MembershipDate} = t2.MEMBERSHIP_DATE, {e.Status} = t2.STATUS, {e.LoyaltyPoints} = t2.\"LoyaltyPoints\", {e.Preferences} = t2.PREFERENCES, {e.LastLoginIp} = t2.\"last-login-ip\", {e.HomeLocation} = t2.\"Home Location\"")
+        var affected = await Context.BuildQuery<Members>((q, e) => q
+            .Append($"MERGE INTO {e}")
+            .Append($"USING (" + sourceRows + ") t2")
+            .Append($"ON ({e.MemberId} = t2.MEMBER_ID)")
+            .Append("WHEN MATCHED THEN")
+            .Append($"UPDATE SET {e.FirstName} = t2.FIRST_NAME, {e.LastName} = t2.LAST_NAME, {e.MembershipDate} = t2.MEMBERSHIP_DATE, {e.Status} = t2.STATUS, {e.LoyaltyPoints} = t2.\"LoyaltyPoints\", {e.Preferences} = t2.PREFERENCES, {e.LastLoginIp} = t2.\"last-login-ip\", {e.HomeLocation} = t2.\"Home Location\"")
             .AddParameters(parameters)
-            );
+            ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
-        if (reload)
+        if (!reload)
         {
-            var loaded = await query.Append(" RETURNING *").ExecuteAsync<MembersRow>(ct).ConfigureAwait(false);
-            for (var i = 0; i < rows.Count && i < loaded.Count; i++)
-            {
-                var source2 = loaded[i];
-                var item = rows[i];
-            item.MemberId = source2.MemberId;
-            item.FirstName = source2.FirstName;
-            item.LastName = source2.LastName;
-            item.MembershipDate = source2.MembershipDate;
-            item.Status = source2.Status;
-            item.LoyaltyPoints = source2.LoyaltyPoints;
-            item.Preferences = source2.Preferences;
-            item.LastLoginIp = source2.LastLoginIp;
-            item.HomeLocation = source2.HomeLocation;
-            }
-            return loaded.Count;
+            return affected;
         }
 
-        return await query.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+        var reloadParameters = new Dictionary<string, object?>();
+        var reloadParts = new List<string>();
+        foreach (var item in rows)
+        {
+                reloadParts.Add(ToLiteral(item.MemberId));
+        }
+
+        var loaded = await Context.BuildQuery<Members>((q, e) => q
+            .Append($"SELECT {e.Star}")
+            .Append($"FROM {e}")
+            .Append($"WHERE {e.MemberId} IN (" + string.Join(", ", reloadParts) + ")")
+            .AddParameters(reloadParameters)
+        ).ExecuteAsync<MembersRow>(ct).ConfigureAwait(false);
+
+        var byKey = new Dictionary<decimal, MembersRow>(rows.Count);
+        foreach (var src in loaded)
+        {
+            byKey[src.MemberId] = src;
+        }
+
+        foreach (var item in rows)
+        {
+            if (byKey.TryGetValue(item.MemberId, out var source))
+            {
+            item.MemberId = source.MemberId;
+            item.FirstName = source.FirstName;
+            item.LastName = source.LastName;
+            item.MembershipDate = source.MembershipDate;
+            item.Status = source.Status;
+            item.LoyaltyPoints = source.LoyaltyPoints;
+            item.Preferences = source.Preferences;
+            item.LastLoginIp = source.LastLoginIp;
+            item.HomeLocation = source.HomeLocation;
+            }
+        }
+
+        return affected;
     }
 
     protected override bool IsPrimaryKeySet(MembersRow item)

@@ -96,7 +96,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
         var keys = new List<string>();
         foreach (var item in rows)
         {
-            keys.Add(SqlLiteral.ToLiteral(item.LoanId));
+            keys.Add(ToLiteral(item.LoanId));
         }
 
         return Context.BuildQuery<Loans>((q, e) => q
@@ -126,7 +126,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
 
             if (!skipPrimaryKey)
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.LoanId));
+                placeholders.Add(ToLiteral(item.LoanId));
             }
             if (item.BookId == null)
             {
@@ -134,7 +134,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
+                placeholders.Add(ToLiteral(item.BookId));
             }
             if (item.MemberId == null)
             {
@@ -142,7 +142,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
+                placeholders.Add(ToLiteral(item.MemberId));
             }
             if (item.LoanDate == null)
             {
@@ -150,7 +150,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.LoanDate));
+                placeholders.Add(ToLiteral(item.LoanDate));
             }
             if (item.DueDate == null)
             {
@@ -158,7 +158,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.DueDate));
+                placeholders.Add(ToLiteral(item.DueDate));
             }
             if (item.ReturnDate == null)
             {
@@ -166,7 +166,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+                placeholders.Add(ToLiteral(item.ReturnDate));
             }
             if (item.FineAmount == null)
             {
@@ -174,7 +174,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.FineAmount));
+                placeholders.Add(ToLiteral(item.FineAmount));
             }
             if (item.MaxDuration == null)
             {
@@ -215,7 +215,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             var reloadIndex = 1;
             foreach (var item in rows)
             {
-                reloadParts.Add(SqlLiteral.ToLiteral(item.LoanId));
+                reloadParts.Add(ToLiteral(item.LoanId));
             }
 
             var loaded = await Context.BuildQuery<Loans>((q, e) => q
@@ -268,14 +268,14 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             var item = rows[i];
             var parts = new List<string>();
 
-            parts.Add(SqlLiteral.ToLiteral(item.LoanId));
+            parts.Add(ToLiteral(item.LoanId));
             if (item.BookId == null)
             {
                 parts.Add("NULL");
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.BookId));
+                parts.Add(ToLiteral(item.BookId));
             }
             if (item.MemberId == null)
             {
@@ -283,7 +283,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.MemberId));
+                parts.Add(ToLiteral(item.MemberId));
             }
             if (item.LoanDate == null)
             {
@@ -291,7 +291,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.LoanDate));
+                parts.Add(ToLiteral(item.LoanDate));
             }
             if (item.DueDate == null)
             {
@@ -299,7 +299,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.DueDate));
+                parts.Add(ToLiteral(item.DueDate));
             }
             if (item.ReturnDate == null)
             {
@@ -307,7 +307,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.ReturnDate));
+                parts.Add(ToLiteral(item.ReturnDate));
             }
             if (item.FineAmount == null)
             {
@@ -315,7 +315,7 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.FineAmount));
+                parts.Add(ToLiteral(item.FineAmount));
             }
             if (item.MaxDuration == null)
             {
@@ -351,44 +351,67 @@ public partial class LoansRepository : TableRepositoryOracle<LoansRow, Loans>
                 named.Add(parts[6] + " AS " + "\"Fine Amount\"");
                 named.Add(parts[7] + " AS " + "MAX_DURATION");
                 named.Add(parts[8] + " AS " + "\"ReminderTime\"");
-                selects.Add("SELECT " + string.Join(", ", named));
+                selects.Add("SELECT " + string.Join(", ", named) + " FROM dual");
             }
             else
             {
-                selects.Add("SELECT " + string.Join(", ", parts));
+                selects.Add("SELECT " + string.Join(", ", parts) + " FROM dual");
             }
         }
 
-        var source = string.Join(" UNION ALL ", selects);
+        var sourceRows = string.Join(" UNION ALL ", selects);
 
-        var query = Context.BuildQuery<Loans>((q, e) => q
-            .Append($"UPDATE {e}")
-            .Append($"JOIN ({source}) t2 ON {e.LoanId} = t2.LOAN_ID")
-            .Append($"SET {e.BookId} = t2.BOOK_ID, {e.MemberId} = t2.MEMBER_ID, {e.LoanDate} = t2.LOAN_DATE, {e.DueDate} = t2.DUE_DATE, {e.ReturnDate} = t2.RETURN_DATE, {e.FineAmount} = t2.\"Fine Amount\", {e.MaxDuration} = t2.MAX_DURATION, {e.ReminderTime} = t2.\"ReminderTime\"")
+        var affected = await Context.BuildQuery<Loans>((q, e) => q
+            .Append($"MERGE INTO {e}")
+            .Append($"USING (" + sourceRows + ") t2")
+            .Append($"ON ({e.LoanId} = t2.LOAN_ID)")
+            .Append("WHEN MATCHED THEN")
+            .Append($"UPDATE SET {e.BookId} = t2.BOOK_ID, {e.MemberId} = t2.MEMBER_ID, {e.LoanDate} = t2.LOAN_DATE, {e.DueDate} = t2.DUE_DATE, {e.ReturnDate} = t2.RETURN_DATE, {e.FineAmount} = t2.\"Fine Amount\", {e.MaxDuration} = t2.MAX_DURATION, {e.ReminderTime} = t2.\"ReminderTime\"")
             .AddParameters(parameters)
-            );
+            ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
-        if (reload)
+        if (!reload)
         {
-            var loaded = await query.Append(" RETURNING *").ExecuteAsync<LoansRow>(ct).ConfigureAwait(false);
-            for (var i = 0; i < rows.Count && i < loaded.Count; i++)
-            {
-                var source2 = loaded[i];
-                var item = rows[i];
-            item.LoanId = source2.LoanId;
-            item.BookId = source2.BookId;
-            item.MemberId = source2.MemberId;
-            item.LoanDate = source2.LoanDate;
-            item.DueDate = source2.DueDate;
-            item.ReturnDate = source2.ReturnDate;
-            item.FineAmount = source2.FineAmount;
-            item.MaxDuration = source2.MaxDuration;
-            item.ReminderTime = source2.ReminderTime;
-            }
-            return loaded.Count;
+            return affected;
         }
 
-        return await query.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+        var reloadParameters = new Dictionary<string, object?>();
+        var reloadParts = new List<string>();
+        foreach (var item in rows)
+        {
+                reloadParts.Add(ToLiteral(item.LoanId));
+        }
+
+        var loaded = await Context.BuildQuery<Loans>((q, e) => q
+            .Append($"SELECT {e.Star}")
+            .Append($"FROM {e}")
+            .Append($"WHERE {e.LoanId} IN (" + string.Join(", ", reloadParts) + ")")
+            .AddParameters(reloadParameters)
+        ).ExecuteAsync<LoansRow>(ct).ConfigureAwait(false);
+
+        var byKey = new Dictionary<decimal, LoansRow>(rows.Count);
+        foreach (var src in loaded)
+        {
+            byKey[src.LoanId] = src;
+        }
+
+        foreach (var item in rows)
+        {
+            if (byKey.TryGetValue(item.LoanId, out var source))
+            {
+            item.LoanId = source.LoanId;
+            item.BookId = source.BookId;
+            item.MemberId = source.MemberId;
+            item.LoanDate = source.LoanDate;
+            item.DueDate = source.DueDate;
+            item.ReturnDate = source.ReturnDate;
+            item.FineAmount = source.FineAmount;
+            item.MaxDuration = source.MaxDuration;
+            item.ReminderTime = source.ReminderTime;
+            }
+        }
+
+        return affected;
     }
 
     protected override bool IsPrimaryKeySet(LoansRow item)

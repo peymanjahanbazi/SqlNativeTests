@@ -1,6 +1,5 @@
 using FluentAssertions;
 using SqlNative.Tests.Oracle.Models;
-using SqlNative.Tests.Shared;
 using Xunit;
 
 namespace SqlNative.Tests.Oracle;
@@ -79,7 +78,7 @@ public class OracleReadTests : IClassFixture<OracleFixture>
     {
         using var ctx = CreateContext();
 
-        var books = ctx.Books.Select(b => $"{b.PublishYear} = @year", new { year = 1999 });
+        var books = ctx.Books.Select(b => $"{b.PublishYear} = :year", new { year = 1999 });
 
         books.Should().HaveCount(1);
         books[0].Title.Should().Be("The Pragmatic Programmer");

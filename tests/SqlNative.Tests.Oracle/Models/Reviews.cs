@@ -25,7 +25,7 @@ public partial class Reviews : OracleTableStructure
         MemberId = new OracleColumn("MEMBER_ID", false, "NUMBER", typeof(decimal), 0, this);
         BookId = new OracleColumn("BOOK_ID", false, "NUMBER", typeof(decimal), 0, this);
         Rating = new OracleColumn("RATING", false, "NUMBER", typeof(decimal), 0, this);
-        Comment = new OracleColumn("COMMENT", true, "NCLOB", typeof(OracleClob), 0, this);
+        Comment = new OracleColumn("COMMENT", true, "NCLOB", typeof(string), 0, this);
         CreatedAt = new OracleColumn("CREATED_AT", false, "TIMESTAMP(6)", typeof(DateTime), 0, this);
         UpdatedAt = new OracleColumn("Updated At", true, "TIMESTAMP(6) WITH TIME ZONE", typeof(string), 0, this);
         HelpfulFlags = new OracleColumn("Helpful Flags", true, "NUMBER", typeof(decimal), 0, this);
@@ -37,7 +37,7 @@ public partial class ReviewsRow : TableRow
     public decimal MemberId { get; set; }
     public decimal BookId { get; set; }
     public decimal? Rating { get; set; }
-    public OracleClob Comment { get; set; }
+    public string? Comment { get; set; } = null!;
     public DateTime? CreatedAt { get; set; }
     public string? UpdatedAt { get; set; } = null!;
     public decimal? HelpfulFlags { get; set; }
@@ -58,7 +58,7 @@ public partial class ReviewsRow : TableRow
         if (orders[0] != -1 && !reader.IsDBNull(orders[0])) MemberId = Convert.ToDecimal(reader.GetValue(orders[0]));
         if (orders[1] != -1 && !reader.IsDBNull(orders[1])) BookId = Convert.ToDecimal(reader.GetValue(orders[1]));
         if (orders[2] != -1 && !reader.IsDBNull(orders[2])) Rating = Convert.ToDecimal(reader.GetValue(orders[2]));
-        if (orders[3] != -1 && !reader.IsDBNull(orders[3])) Comment = (OracleClob)reader.GetValue(orders[3]);
+        if (orders[3] != -1 && !reader.IsDBNull(orders[3])) Comment = reader.GetString(orders[3]);
         if (orders[4] != -1 && !reader.IsDBNull(orders[4])) CreatedAt = Convert.ToDateTime(reader.GetValue(orders[4]));
         if (orders[5] != -1 && !reader.IsDBNull(orders[5])) UpdatedAt = reader.GetString(orders[5]);
         if (orders[6] != -1 && !reader.IsDBNull(orders[6])) HelpfulFlags = Convert.ToDecimal(reader.GetValue(orders[6]));
@@ -128,8 +128,8 @@ public partial class ReviewsRepository : TableRepositoryOracle<ReviewsRow, Revie
 
             if (!skipPrimaryKey)
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.MemberId));
-                placeholders.Add(SqlLiteral.ToLiteral(item.BookId));
+                placeholders.Add(ToLiteral(item.MemberId));
+                placeholders.Add(ToLiteral(item.BookId));
             }
             if (item.Rating == null)
             {
@@ -137,18 +137,25 @@ public partial class ReviewsRepository : TableRepositoryOracle<ReviewsRow, Revie
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.Rating));
+                placeholders.Add(ToLiteral(item.Rating));
             }
-            var p3 = ":p" + index++;
-            parameters[p3] = item.Comment;
-            placeholders.Add(p3);
+            if (item.Comment == null)
+            {
+                placeholders.Add("NULL");
+            }
+            else
+            {
+                var p3 = ":p" + index++;
+                parameters[p3] = item.Comment;
+                placeholders.Add(p3);
+            }
             if (item.CreatedAt == null)
             {
                 placeholders.Add("NULL");
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+                placeholders.Add(ToLiteral(item.CreatedAt));
             }
             if (item.UpdatedAt == null)
             {
@@ -166,7 +173,7 @@ public partial class ReviewsRepository : TableRepositoryOracle<ReviewsRow, Revie
             }
             else
             {
-                placeholders.Add(SqlLiteral.ToLiteral(item.HelpfulFlags));
+                placeholders.Add(ToLiteral(item.HelpfulFlags));
             }
 
             tuples.Add("(" + string.Join(", ", placeholders) + ")");
@@ -189,8 +196,8 @@ public partial class ReviewsRepository : TableRepositoryOracle<ReviewsRow, Revie
             {
                 var conditions = new List<string>();
                 var conditionIndex = 0;
-                conditions.Add("MEMBER_ID" + " = " + SqlLiteral.ToLiteral(item.MemberId));
-                conditions.Add("BOOK_ID" + " = " + SqlLiteral.ToLiteral(item.BookId));
+                conditions.Add("MEMBER_ID" + " = " + ToLiteral(item.MemberId));
+                conditions.Add("BOOK_ID" + " = " + ToLiteral(item.BookId));
                 reloadIndex += conditionIndex;
                     reloadParts.Add("(" + string.Join(" AND ", conditions) + ")");
             }
@@ -243,26 +250,33 @@ public partial class ReviewsRepository : TableRepositoryOracle<ReviewsRow, Revie
             var item = rows[i];
             var parts = new List<string>();
 
-            parts.Add(SqlLiteral.ToLiteral(item.MemberId));
-            parts.Add(SqlLiteral.ToLiteral(item.BookId));
+            parts.Add(ToLiteral(item.MemberId));
+            parts.Add(ToLiteral(item.BookId));
             if (item.Rating == null)
             {
                 parts.Add("NULL");
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.Rating));
+                parts.Add(ToLiteral(item.Rating));
             }
-            var p3 = ":p" + index++;
-            parameters[p3] = item.Comment;
-            parts.Add(p3);
+            if (item.Comment == null)
+            {
+                parts.Add("NULL");
+            }
+            else
+            {
+                var p3 = ":p" + index++;
+                parameters[p3] = item.Comment;
+                parts.Add(p3);
+            }
             if (item.CreatedAt == null)
             {
                 parts.Add("NULL");
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.CreatedAt));
+                parts.Add(ToLiteral(item.CreatedAt));
             }
             if (item.UpdatedAt == null)
             {
@@ -280,7 +294,7 @@ public partial class ReviewsRepository : TableRepositoryOracle<ReviewsRow, Revie
             }
             else
             {
-                parts.Add(SqlLiteral.ToLiteral(item.HelpfulFlags));
+                parts.Add(ToLiteral(item.HelpfulFlags));
             }
 
             // The first select declares the column names, the rest list the values only.
@@ -294,42 +308,68 @@ public partial class ReviewsRepository : TableRepositoryOracle<ReviewsRow, Revie
                 named.Add(parts[4] + " AS " + "CREATED_AT");
                 named.Add(parts[5] + " AS " + "\"Updated At\"");
                 named.Add(parts[6] + " AS " + "\"Helpful Flags\"");
-                selects.Add("SELECT " + string.Join(", ", named));
+                selects.Add("SELECT " + string.Join(", ", named) + " FROM dual");
             }
             else
             {
-                selects.Add("SELECT " + string.Join(", ", parts));
+                selects.Add("SELECT " + string.Join(", ", parts) + " FROM dual");
             }
         }
 
-        var source = string.Join(" UNION ALL ", selects);
+        var sourceRows = string.Join(" UNION ALL ", selects);
 
-        var query = Context.BuildQuery<Reviews>((q, e) => q
-            .Append($"UPDATE {e}")
-            .Append($"JOIN ({source}) t2 ON {e.MemberId} = t2.MEMBER_ID AND {e.BookId} = t2.BOOK_ID")
-            .Append($"SET {e.Rating} = t2.RATING, {e.Comment} = t2.\"COMMENT\", {e.CreatedAt} = t2.CREATED_AT, {e.UpdatedAt} = t2.\"Updated At\", {e.HelpfulFlags} = t2.\"Helpful Flags\"")
+        var affected = await Context.BuildQuery<Reviews>((q, e) => q
+            .Append($"MERGE INTO {e}")
+            .Append($"USING (" + sourceRows + ") t2")
+            .Append($"ON ({e.MemberId} = t2.MEMBER_ID AND {e.BookId} = t2.BOOK_ID)")
+            .Append("WHEN MATCHED THEN")
+            .Append($"UPDATE SET {e.Rating} = t2.RATING, {e.Comment} = t2.\"COMMENT\", {e.CreatedAt} = t2.CREATED_AT, {e.UpdatedAt} = t2.\"Updated At\", {e.HelpfulFlags} = t2.\"Helpful Flags\"")
             .AddParameters(parameters)
-            );
+            ).ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
-        if (reload)
+        if (!reload)
         {
-            var loaded = await query.Append(" RETURNING *").ExecuteAsync<ReviewsRow>(ct).ConfigureAwait(false);
-            for (var i = 0; i < rows.Count && i < loaded.Count; i++)
-            {
-                var source2 = loaded[i];
-                var item = rows[i];
-            item.MemberId = source2.MemberId;
-            item.BookId = source2.BookId;
-            item.Rating = source2.Rating;
-            item.Comment = source2.Comment;
-            item.CreatedAt = source2.CreatedAt;
-            item.UpdatedAt = source2.UpdatedAt;
-            item.HelpfulFlags = source2.HelpfulFlags;
-            }
-            return loaded.Count;
+            return affected;
         }
 
-        return await query.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+        var reloadParameters = new Dictionary<string, object?>();
+        var reloadParts = new List<string>();
+        foreach (var item in rows)
+        {
+                var conditions = new List<string>();
+                conditions.Add("MEMBER_ID" + " = " + ToLiteral(item.MemberId));
+                conditions.Add("BOOK_ID" + " = " + ToLiteral(item.BookId));
+                reloadParts.Add("(" + string.Join(" AND ", conditions) + ")");
+        }
+
+        var loaded = await Context.BuildQuery<Reviews>((q, e) => q
+            .Append($"SELECT {e.Star}")
+            .Append($"FROM {e}")
+            .Append($"WHERE " + string.Join(" OR ", reloadParts))
+            .AddParameters(reloadParameters)
+        ).ExecuteAsync<ReviewsRow>(ct).ConfigureAwait(false);
+
+        var byKey = new Dictionary<(decimal, decimal), ReviewsRow>(rows.Count);
+        foreach (var src in loaded)
+        {
+            byKey[(src.MemberId, src.BookId)] = src;
+        }
+
+        foreach (var item in rows)
+        {
+            if (byKey.TryGetValue((item.MemberId, item.BookId), out var source))
+            {
+            item.MemberId = source.MemberId;
+            item.BookId = source.BookId;
+            item.Rating = source.Rating;
+            item.Comment = source.Comment;
+            item.CreatedAt = source.CreatedAt;
+            item.UpdatedAt = source.UpdatedAt;
+            item.HelpfulFlags = source.HelpfulFlags;
+            }
+        }
+
+        return affected;
     }
 
     protected override bool IsPrimaryKeySet(ReviewsRow item)
