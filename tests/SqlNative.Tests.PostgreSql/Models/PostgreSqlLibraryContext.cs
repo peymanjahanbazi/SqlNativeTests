@@ -8,6 +8,10 @@ namespace SqlNative.Tests.PostgreSql.Models
 
         public LibraryBooksRepository LibraryBooks => _LibraryBooks ??= new(this);
 
+        private LibraryExternalReviewsRepository? _LibraryExternalReviews;
+
+        public LibraryExternalReviewsRepository LibraryExternalReviews => _LibraryExternalReviews ??= new(this);
+
         private LibraryLoansRepository? _LibraryLoans;
 
         public LibraryLoansRepository LibraryLoans => _LibraryLoans ??= new(this);
@@ -27,6 +31,10 @@ namespace SqlNative.Tests.PostgreSql.Models
         private PublicBooksRepository? _PublicBooks;
 
         public PublicBooksRepository PublicBooks => _PublicBooks ??= new(this);
+
+        private PublicExternalReviewsRepository? _PublicExternalReviews;
+
+        public PublicExternalReviewsRepository PublicExternalReviews => _PublicExternalReviews ??= new(this);
 
         private PublicLoansRepository? _PublicLoans;
 

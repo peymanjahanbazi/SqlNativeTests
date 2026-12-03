@@ -66,6 +66,27 @@ public class MySqlReadTests : IClassFixture<MySqlFixture>
     }
 
     [Fact]
+    public void TheExternalReviewsAreSeeded()
+    {
+        using var ctx = CreateContext();
+
+        var externalReviews = ctx.ExternalReviews.All();
+
+        externalReviews.Should().HaveCount(5);
+        externalReviews.Should().OnlyContain(r => r.Rating >= 1 && r.Rating <= 5);
+        externalReviews.Should().Contain(r => r.SourceType == "book" && r.SourceId == "amazon-9780132350884");
+    }
+
+    [Fact]
+    public void TheTableNameWithASpaceIsQuoted()
+    {
+        var structure = new ExternalReviews();
+
+        structure.TableName.Should().Be("external reviews");
+        structure.QuotedTableName.Should().Be("`external reviews`");
+    }
+
+    [Fact]
     public void LoansAreSeeded()
     {
         using var ctx = CreateContext();

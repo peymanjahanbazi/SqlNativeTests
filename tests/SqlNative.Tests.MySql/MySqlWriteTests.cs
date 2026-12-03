@@ -145,6 +145,42 @@ public class MySqlWriteTests : IClassFixture<MySqlFixture>
     }
 
     [Fact]
+    public async Task ARowWithAStringPrimaryKeyIsInsertedUpdatedAndRemoved()
+    {
+        using var ctx = CreateContext();
+
+        // The primary key of this table is made of two VARCHAR columns, so both of
+        // them have to be supplied by the application.
+        var row = new ExternalReviewsRow
+        {
+            SourceId = "isbn-9780000000001",
+            SourceType = "book",
+            Rating = 4,
+            Comment = "A row with a composite string key.",
+        };
+
+        await ctx.ExternalReviews.InsertAsync(row, OperationOptions.None);
+
+        var stored = ctx.ExternalReviews.Select(r => $"{r.SourceId} = @id", new { id = row.SourceId });
+        stored.Should().HaveCount(1);
+        stored[0].SourceType.Should().Be("book");
+        stored[0].Rating.Should().Be(4);
+
+        row.Rating = 5;
+        row.Comment = "Updated.";
+        await ctx.ExternalReviews.UpdateAsync(row);
+
+        var updated = ctx.ExternalReviews.Select(r => $"{r.SourceId} = @id", new { id = row.SourceId });
+        updated.Should().HaveCount(1);
+        updated[0].Rating.Should().Be(5);
+        updated[0].Comment.Should().Be("Updated.");
+
+        await ctx.ExternalReviews.DeleteAsync(row);
+
+        ctx.ExternalReviews.Select(r => $"{r.SourceId} = @id", new { id = row.SourceId }).Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task TheViewIsReadOnly()
     {
         using var ctx = CreateContext();

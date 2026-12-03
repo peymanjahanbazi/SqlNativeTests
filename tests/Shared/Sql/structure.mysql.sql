@@ -64,6 +64,19 @@ CREATE TABLE reviews (
     FOREIGN KEY (book_id)   REFERENCES books(book_id)
 );
 
+-- The primary key of this table is made of two VARCHAR columns, and the
+-- table name itself contains a space, so both the quoting of the
+-- identifiers and the composite key have to be handled by the generator.
+CREATE TABLE `external reviews` (
+    source_id         VARCHAR(100),
+    source_type       VARCHAR(100),
+    rating            INTEGER        CHECK (rating BETWEEN 1 AND 5),
+    comment           TEXT,
+    created_at        TIMESTAMP      DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (source_id, source_type)
+);
+
 CREATE TABLE review_ratings (
     review_member_id  INTEGER,
     review_book_id    INTEGER,

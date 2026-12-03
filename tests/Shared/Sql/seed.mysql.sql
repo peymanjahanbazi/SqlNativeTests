@@ -35,6 +35,14 @@ VALUES
     (2, 1, 3, 3),
     (2, 3, 4, 5);
 
+INSERT INTO `external reviews` (source_id, source_type, rating, comment, created_at)
+VALUES
+    ('amazon-9780132350884', 'book', 5, 'A classic.',                '2023-06-01 10:00:00'),
+    ('amazon-9780201616224', 'book', 4, 'Very useful.',              '2023-06-02 11:30:00'),
+    ('goodreads-0132350882', 'book', 3, 'Not for beginners.',        '2023-06-03 09:15:00'),
+    ('imdb-tt0111161',        'movie', 5, 'A timeless classic.',      '2023-06-04 14:45:00'),
+    ('imdb-tt0068646',        'movie', 4, 'Watched it twice.',        '2023-06-05 16:20:00');
+
 INSERT INTO loans (loan_id, book_id, member_id, loan_date, due_date, return_date, `Fine Amount`, max_duration, `ReminderTime`)
 VALUES
     (1, 1, 1, '2024-01-01', '2024-01-31', '2024-01-28', 0.00,  '30 00:00:00', '18:00:00'),

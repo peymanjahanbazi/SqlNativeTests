@@ -164,6 +164,7 @@ public sealed class DatabaseInitializer
             "DROP SEQUENCE members_member_id_seq",
             "DROP SEQUENCE books_book_id_seq",
             "DROP VIEW vw_book_rating_summary",
+            "DROP TABLE \"external reviews\" CASCADE CONSTRAINTS",
             "DROP TABLE review_ratings CASCADE CONSTRAINTS",
             "DROP TABLE reviews CASCADE CONSTRAINTS",
             "DROP TABLE loans CASCADE CONSTRAINTS",

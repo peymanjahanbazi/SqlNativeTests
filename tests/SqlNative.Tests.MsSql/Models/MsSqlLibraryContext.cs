@@ -8,6 +8,10 @@ namespace SqlNative.Tests.MsSql.Models
 
         public DboBooksRepository DboBooks => _DboBooks ??= new(this);
 
+        private DboExternalReviewsRepository? _DboExternalReviews;
+
+        public DboExternalReviewsRepository DboExternalReviews => _DboExternalReviews ??= new(this);
+
         private DboLoansRepository? _DboLoans;
 
         public DboLoansRepository DboLoans => _DboLoans ??= new(this);
@@ -31,6 +35,10 @@ namespace SqlNative.Tests.MsSql.Models
         private LibraryBooksRepository? _LibraryBooks;
 
         public LibraryBooksRepository LibraryBooks => _LibraryBooks ??= new(this);
+
+        private LibraryExternalReviewsRepository? _LibraryExternalReviews;
+
+        public LibraryExternalReviewsRepository LibraryExternalReviews => _LibraryExternalReviews ??= new(this);
 
         private LibraryLoansRepository? _LibraryLoans;
 

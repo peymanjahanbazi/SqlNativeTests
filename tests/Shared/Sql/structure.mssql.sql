@@ -80,6 +80,19 @@ CREATE TABLE dbo.review_ratings (
     FOREIGN KEY (rater_id) REFERENCES dbo.members(member_id)
 );
 
+-- The primary key of this table is made of two VARCHAR columns, and the
+-- table name itself contains a space, so both the quoting of the
+-- identifiers and the composite key have to be handled by the generator.
+CREATE TABLE dbo.[external reviews] (
+    source_id         VARCHAR(100),
+    source_type       VARCHAR(100),
+    rating            INTEGER        CHECK (rating BETWEEN 1 AND 5),
+    comment           NVARCHAR(MAX),
+    created_at        DATETIME2      DEFAULT SYSDATETIME(),
+
+    PRIMARY KEY (source_id, source_type)
+);
+
 CREATE TABLE dbo.loans (
     loan_id           INTEGER       PRIMARY KEY,
     book_id           INTEGER,
@@ -165,6 +178,16 @@ CREATE TABLE library.review_ratings (
     FOREIGN KEY (review_member_id, review_book_id)
         REFERENCES library.reviews(member_id, book_id),
     FOREIGN KEY (rater_id) REFERENCES library.members(member_id)
+);
+
+CREATE TABLE library.[external reviews] (
+    source_id         VARCHAR(100),
+    source_type       VARCHAR(100),
+    rating            INTEGER        CHECK (rating BETWEEN 1 AND 5),
+    comment           NVARCHAR(MAX),
+    created_at        DATETIME2      DEFAULT SYSDATETIME(),
+
+    PRIMARY KEY (source_id, source_type)
 );
 
 CREATE TABLE library.loans (

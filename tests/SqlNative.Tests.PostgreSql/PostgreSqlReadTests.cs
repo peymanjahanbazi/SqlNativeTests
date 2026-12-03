@@ -64,6 +64,40 @@ public class PostgreSqlReadTests : IClassFixture<PostgreSqlFixture>
     }
 
     [Fact]
+    public void TheExternalReviewsAreSeeded()
+    {
+        using var ctx = CreateContext();
+
+        var externalReviews = ctx.PublicExternalReviews.All();
+
+        externalReviews.Should().HaveCount(5);
+        externalReviews.Should().OnlyContain(r => r.Rating >= 1 && r.Rating <= 5);
+        externalReviews.Should().Contain(r => r.SourceType == "movie" && r.SourceId == "imdb-tt0111161");
+    }
+
+    [Fact]
+    public void TheLibrarySchemaHoldsTheSameExternalReviews()
+    {
+        using var ctx = CreateContext();
+
+        var publicReviews = ctx.PublicExternalReviews.All()
+            .Select(r => (r.SourceId, r.SourceType)).OrderBy(r => r.SourceId).ToList();
+        var libraryReviews = ctx.LibraryExternalReviews.All()
+            .Select(r => (r.SourceId, r.SourceType)).OrderBy(r => r.SourceId).ToList();
+
+        libraryReviews.Should().Equal(publicReviews);
+    }
+
+    [Fact]
+    public void TheTableNameWithASpaceIsQuoted()
+    {
+        var structure = new PublicExternalReviews();
+
+        structure.TableName.Should().Be("external reviews");
+        structure.QuotedTableName.Should().Be("public.\"external reviews\"");
+    }
+
+    [Fact]
     public void LoansAreSeeded()
     {
         using var ctx = CreateContext();

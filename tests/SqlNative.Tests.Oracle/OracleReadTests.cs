@@ -63,6 +63,27 @@ public class OracleReadTests : IClassFixture<OracleFixture>
     }
 
     [Fact]
+    public void TheExternalReviewsAreSeeded()
+    {
+        using var ctx = CreateContext();
+
+        var externalReviews = ctx.ExternalReviews.All();
+
+        externalReviews.Should().HaveCount(5);
+        externalReviews.Should().OnlyContain(r => r.Rating >= 1 && r.Rating <= 5);
+        externalReviews.Should().Contain(r => r.SourceType == "movie" && r.SourceId == "imdb-tt0111161");
+    }
+
+    [Fact]
+    public void TheTableNameWithASpaceIsQuoted()
+    {
+        var structure = new ExternalReviews();
+
+        structure.TableName.Should().Be("external reviews");
+        structure.QuotedTableName.Should().Be("SQLNATIVE.\"external reviews\"");
+    }
+
+    [Fact]
     public void LoansAreSeeded()
     {
         using var ctx = CreateContext();

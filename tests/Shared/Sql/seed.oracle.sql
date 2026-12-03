@@ -39,6 +39,14 @@ VALUES
     (2, 1, 3, 3),
     (2, 3, 4, 5);
 
+INSERT INTO "external reviews" (source_id, source_type, rating, "COMMENT", created_at)
+VALUES
+    ('amazon-9780132350884', 'book', 5, TO_NCLOB('A classic.'),           TIMESTAMP '2023-06-01 10:00:00'),
+    ('amazon-9780201616224', 'book', 4, TO_NCLOB('Very useful.'),         TIMESTAMP '2023-06-02 11:30:00'),
+    ('goodreads-0132350882', 'book', 3, TO_NCLOB('Not for beginners.'),   TIMESTAMP '2023-06-03 09:15:00'),
+    ('imdb-tt0111161',        'movie', 5, TO_NCLOB('A timeless classic.'), TIMESTAMP '2023-06-04 14:45:00'),
+    ('imdb-tt0068646',        'movie', 4, TO_NCLOB('Watched it twice.'),   TIMESTAMP '2023-06-05 16:20:00');
+
 INSERT INTO loans (loan_id, book_id, member_id, loan_date, due_date, return_date, "Fine Amount", max_duration, "ReminderTime")
 VALUES
     (1, 1, 1, DATE '2024-01-01', DATE '2024-01-31', DATE '2024-01-28', 0.00, INTERVAL '30' DAY, INTERVAL '18' HOUR),

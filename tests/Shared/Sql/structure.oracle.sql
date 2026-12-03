@@ -115,6 +115,21 @@ CREATE TABLE review_ratings (
     FOREIGN KEY (rater_id) REFERENCES members(member_id)
 );
 
+-- ---------- external reviews --------------------------------------
+-- The primary key of this table is made of two VARCHAR2 columns, and the
+-- table name itself contains a space, so both the quoting of the
+-- identifiers and the composite key have to be handled by the generator.
+
+CREATE TABLE "external reviews" (
+    source_id         VARCHAR2(100),
+    source_type       VARCHAR2(100),
+    rating            NUMBER(10)      CHECK (rating BETWEEN 1 AND 5),
+    "COMMENT"         NCLOB,
+    created_at        TIMESTAMP       DEFAULT SYSTIMESTAMP,
+
+    PRIMARY KEY (source_id, source_type)
+);
+
 -- ---------- loans -------------------------------------------------
 
 CREATE TABLE loans (

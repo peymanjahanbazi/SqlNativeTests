@@ -8,6 +8,10 @@ namespace SqlNative.Tests.Oracle.Models
 
         public BooksRepository Books => _Books ??= new(this);
 
+        private ExternalReviewsRepository? _ExternalReviews;
+
+        public ExternalReviewsRepository ExternalReviews => _ExternalReviews ??= new(this);
+
         private LoansRepository? _Loans;
 
         public LoansRepository Loans => _Loans ??= new(this);

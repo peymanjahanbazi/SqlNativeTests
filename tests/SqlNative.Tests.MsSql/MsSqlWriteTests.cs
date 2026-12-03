@@ -166,6 +166,66 @@ public class MsSqlWriteTests : IClassFixture<MsSqlFixture>
     }
 
     [Fact]
+    public async Task ARowWithAStringPrimaryKeyIsInsertedUpdatedAndRemoved()
+    {
+        using var ctx = CreateContext();
+
+        // The primary key of this table is made of two VARCHAR columns, so both of
+        // them have to be supplied by the application.
+        var row = new DboExternalReviewsRow
+        {
+            SourceId = "isbn-9780000000001",
+            SourceType = "book",
+            Rating = 4,
+            Comment = "A row with a composite string key.",
+        };
+
+        await ctx.DboExternalReviews.InsertAsync(row, OperationOptions.None);
+
+        var stored = ctx.DboExternalReviews.Select(r => $"{r.SourceId} = @id", new { id = row.SourceId });
+        stored.Should().HaveCount(1);
+        stored[0].SourceType.Should().Be("book");
+        stored[0].Rating.Should().Be(4);
+
+        row.Rating = 5;
+        row.Comment = "Updated.";
+        await ctx.DboExternalReviews.UpdateAsync(row);
+
+        var updated = ctx.DboExternalReviews.Select(r => $"{r.SourceId} = @id", new { id = row.SourceId });
+        updated.Should().HaveCount(1);
+        updated[0].Rating.Should().Be(5);
+        updated[0].Comment.Should().Be("Updated.");
+
+        await ctx.DboExternalReviews.DeleteAsync(row);
+
+        ctx.DboExternalReviews.Select(r => $"{r.SourceId} = @id", new { id = row.SourceId }).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ARowIsInsertedIntoTheLibrarySchemaOfTheExternalReviews()
+    {
+        using var ctx = CreateContext();
+
+        var row = new LibraryExternalReviewsRow
+        {
+            SourceId = "isbn-9780000000002",
+            SourceType = "book",
+            Rating = 3,
+            Comment = "Only in the library schema.",
+        };
+
+        await ctx.LibraryExternalReviews.InsertAsync(row, OperationOptions.None);
+
+        var stored = ctx.LibraryExternalReviews.Select(r => $"{r.SourceId} = @id", new { id = row.SourceId });
+        stored.Should().HaveCount(1);
+
+        // The row is only in the "library" schema, not in "dbo".
+        ctx.DboExternalReviews.Select(r => $"{r.SourceId} = @id", new { id = row.SourceId }).Should().BeEmpty();
+
+        await ctx.LibraryExternalReviews.DeleteAsync(row);
+    }
+
+    [Fact]
     public async Task TheViewIsReadOnly()
     {
         using var ctx = CreateContext();
