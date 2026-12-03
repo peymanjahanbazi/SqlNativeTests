@@ -164,6 +164,6 @@ public class MsSqlReadTests : IClassFixture<MsSqlFixture>
         (await _fixture.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM dbo.books;")).Should().Be(3);
     }
 
-    private MsSqlContext CreateContext()
-        => _fixture.CreateContext(new MsSqlContext());
+    private MsSqlLibraryContext CreateContext()
+        => _fixture.CreateContext(new MsSqlLibraryContext());
 }

@@ -125,6 +125,6 @@ public class OracleReadTests : IClassFixture<OracleFixture>
         (await _fixture.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM books")).Should().Be(3);
     }
 
-    private OracleContext CreateContext()
-        => _fixture.CreateContext(new OracleContext());
+    private OracleLibraryContext CreateContext()
+        => _fixture.CreateContext(new OracleLibraryContext());
 }

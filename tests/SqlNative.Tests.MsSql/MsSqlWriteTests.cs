@@ -178,8 +178,8 @@ public class MsSqlWriteTests : IClassFixture<MsSqlFixture>
         await insert.Should().ThrowAsync<Exception>();
     }
 
-    private MsSqlContext CreateContext()
-        => _fixture.CreateContext(new MsSqlContext());
+    private MsSqlLibraryContext CreateContext()
+        => _fixture.CreateContext(new MsSqlLibraryContext());
 }
 
 /// <summary>

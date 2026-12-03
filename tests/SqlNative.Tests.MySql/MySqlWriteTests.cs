@@ -161,8 +161,8 @@ public class MySqlWriteTests : IClassFixture<MySqlFixture>
         await insert.Should().ThrowAsync<Exception>();
     }
 
-    private MySqlContext CreateContext()
-        => _fixture.CreateContext(new MySqlContext());
+    private MySqlLibraryContext CreateContext()
+        => _fixture.CreateContext(new MySqlLibraryContext());
 }
 /// <summary>
 /// Keeps the write tests of one engine in the same collection, so they never run against

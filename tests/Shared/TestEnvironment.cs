@@ -196,7 +196,7 @@ public static class TestEnvironment
 
     /// <summary>The name of the generated context class for an engine.</summary>
     public static string GetContextName(this DatabaseEngine engine)
-        => $"{engine.ToModelFolderName()}Context";
+        => $"{engine.ToModelFolderName()}LibraryContext";
 
     /// <summary>The folder the generated models of an engine are written to, relative to the repository root.</summary>
     public static string GetModelOutputFolder(this DatabaseEngine engine)

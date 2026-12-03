@@ -137,8 +137,8 @@ public class OracleWriteTests : IClassFixture<OracleFixture>
         }
     }
 
-    private OracleContext CreateContext()
-        => _fixture.CreateContext(new OracleContext());
+    private OracleLibraryContext CreateContext()
+        => _fixture.CreateContext(new OracleLibraryContext());
 }
 
 /// <summary>

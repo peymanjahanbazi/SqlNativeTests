@@ -165,8 +165,8 @@ public class PostgreSqlWriteTests : IClassFixture<PostgreSqlFixture>
         await ctx.PublicBooks.DeleteAsync(row);
     }
 
-    private PostgreSqlContext CreateContext()
-        => _fixture.CreateContext(new PostgreSqlContext());
+    private PostgreSqlLibraryContext CreateContext()
+        => _fixture.CreateContext(new PostgreSqlLibraryContext());
 }
 
 /// <summary>

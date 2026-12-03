@@ -129,6 +129,6 @@ public class MySqlReadTests : IClassFixture<MySqlFixture>
         count.Should().Be(3);
     }
 
-    private MySqlContext CreateContext()
-        => _fixture.CreateContext(new MySqlContext());
+    private MySqlLibraryContext CreateContext()
+        => _fixture.CreateContext(new MySqlLibraryContext());
 }

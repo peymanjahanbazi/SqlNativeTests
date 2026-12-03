@@ -1,0 +1,28 @@
+using SqlNative;
+
+namespace SqlNative.Tests.Oracle.Models
+{
+    public partial class OracleLibraryContext : OracleContext
+    {
+        private BooksRepository? _Books;
+
+        public BooksRepository Books => _Books ??= new(this);
+
+        private LoansRepository? _Loans;
+
+        public LoansRepository Loans => _Loans ??= new(this);
+
+        private MembersRepository? _Members;
+
+        public MembersRepository Members => _Members ??= new(this);
+
+        private ReviewsRepository? _Reviews;
+
+        public ReviewsRepository Reviews => _Reviews ??= new(this);
+
+        private ReviewRatingsRepository? _ReviewRatings;
+
+        public ReviewRatingsRepository ReviewRatings => _ReviewRatings ??= new(this);
+
+    }
+}

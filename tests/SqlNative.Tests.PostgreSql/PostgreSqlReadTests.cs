@@ -157,6 +157,6 @@ public class PostgreSqlReadTests : IClassFixture<PostgreSqlFixture>
         (await _fixture.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM books;")).Should().Be(3);
     }
 
-    private PostgreSqlContext CreateContext()
-        => _fixture.CreateContext(new PostgreSqlContext());
+    private PostgreSqlLibraryContext CreateContext()
+        => _fixture.CreateContext(new PostgreSqlLibraryContext());
 }
